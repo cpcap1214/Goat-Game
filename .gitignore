@@ -127,3 +127,6 @@ __pycache__/
 *.key
 *.p12
 *.pfx
+
+# Unity regenerates VS Code settings with the local solution name.
+/.vscode/settings.json
