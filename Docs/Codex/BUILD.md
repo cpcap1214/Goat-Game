@@ -1,3 +1,11 @@
+# 2026-11-03 itch.io release
+
+Published current fork HEAD ee84146 at https://cpcap.itch.io/goat-tower-again. Build command: `unity run '/Users/cpcap/Goat Game' --timeout 1800 --log-file '/Users/cpcap/Goat Game/Artifacts/Logs/itch-build-20261103.log' --no-tail -- -executeMethod OneMoreTime.EditorTools.WebBuilder.Build`. WebBuilder includes the new Main_Room01/02/03 and Main_LiftLanding.
+
+Upload ZIP: `Artifacts/itch-release/Goat-Tower-Again-Web-20261103.zip` (40,182,500 bytes). Root index.html + Build/* + ThirdPartyNotices.txt. Package evidence and SHA-256: `Artifacts/Logs/itch-package-20261103.json`. Compression disabled by existing builder for itch compatibility. Existing 960x540 embed retained. Old September ZIP hidden, not deleted. See latest STATUS/TEST_REPORT for verification scope.
+
+---
+
 ## 2026-10-31 記憶解謎更新
 
 現行第一大關已加入ChapterMemory：定格庭院、雙影水閘、搭上昨天三種解謎，E/Q記憶、F年代、X互動。場景入口與生成器不變；詳CHAPTER_ONE.md及最新TEST_REPORT.md，以下為舊版歷史。

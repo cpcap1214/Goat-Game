@@ -82,6 +82,16 @@ Prior Room 3 黑板 9 update is saved: high grass y=31/32, new left wood step x=
 
 ---
 
+# 2026-11-03 itch.io first-half Chapter One release
+
+User explicitly authorized packaging and publishing the currently pulled fork version. Source HEAD: ee84146713fbd4ff13828d4376572330e7769dc6 (W35L3YL0/Goat-Game main). Built with Unity CLI using OneMoreTime.EditorTools.WebBuilder.Build, Unity 6000.6.0f1. Includes MainMenu, legacy levels, Chapter01_EchoFoothills, Main_Room01/02/03 and Main_LiftLanding.
+
+PASS: Web build Succeeded, 0 errors, 1 warning, 78,011,615 output bytes. ZIP root index.html, four Build resources, ThirdPartyNotices.txt, CRC and byte-for-byte comparison passed. Package: Artifacts/itch-release/Goat-Tower-Again-Web-20261103.zip, 40,182,500 bytes, SHA-256 328b19029f69c021e012ff1efac432c4ff60250c8c3b7e2f58f2cbe89a74bd85. Local browser verified main menu -> opening skip -> Main_Room01 and keyboard movement. Full new-room traversal NOT RUN.
+
+Uploaded to existing public https://cpcap.itch.io/goat-tower-again, selected the new ZIP for browser play and hid the September ZIP as a recoverable backup. PASS: logged-out public-browser Run game, menu, opening skip, new Main_Room01 and keyboard movement. Screenshot: Artifacts/Logs/itch-live-20261103.png. Updated page description to first-half Chapter One demo and status to In development. Evidence: Artifacts/Logs/itch-build-20261103.log, itch-package-20261103.json. No Git push.
+
+---
+
 # 2026-11-03 Room 3 upper route — 黑板 8.png
 
 Updated only the route above the y=22 timer/checkpoint terrace. Existing terrace, plate, statues, lower platforms, shuttle, pit/death threshold and entrance remain intact. One dot spacing is one unit. Added grass ledges x=2..4/y=25, x=9..11/y=25, x=5..8/y=29 and x=12..14/y=30. The existing plate controls both the relocated 3-second platform x=16..18/y=25 and new 15-second platform x=18..20/y=33. Pressure holds each at its own full time; release counts down independently. Counters remain small, centered and hidden at zero. No red lines or tips were added.
