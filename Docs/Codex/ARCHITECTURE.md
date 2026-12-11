@@ -1,3 +1,5 @@
+> 2026-12-11 五區整合：正式流程、能力共存及新場景以 [FIVE_AREAS.md](FIVE_AREAS.md) 為準；舊八房／第二章編號保留為歷史。
+
 ## Replay ability tiers (2026-11-16)
 
 Debug menu 06 selects basic and 07 selects upgraded replay using the same Debug_Rewind practice scene. SceneFlow passes a one-use upgrade request consumed in Awake; direct scene loads default to basic. `ReplayUpgradeUnlocked` gates both direction toggles and playback hold. `UnlockReplayUpgrade()` enables the later-game upgrade without replacing the recording. Both tiers retain endpoint afterimages. The future pickup location and cross-room save integration remain unassigned.
@@ -86,3 +88,20 @@ RunManager 在每次遊玩模擬前保留角色與殘影的位置，LateUpdate �
 ## 2026-09-22 操作列與世界視野分區
 
 RunManager.LateUpdate 依 GameUI.GameplayViewport 設定攝影機 normalized rect。960×540 UI 的底部37單位專供操作列，上方503單位顯示世界；保持 orthographicSize，因此不裁掉原本世界上下界。矩形使用與 GameUI 相同的等比縮放與置中，適用寬/高視窗。操作列改為不透明底色。其他選單場景不使用此 viewport。
+
+
+## 2026-11-21 Cave 模組
+
+獨立 CaveRoom 以相同 fixed dt 驅動既有 PlayerMotor2D、Recorder／EchoSurface 與 CaveMushroom、CaveHazard、CaveCrumble。PlayerMotor2D 新增明確 Launch 狀態及站在 CaveMoss 時的表面加減速；位移仍只有 motor 負責，Launch 狀態也納入既有 RewindState。各關狀態隨 Scene 銷毀，沒有全域切換原主線能力。詳 [CAVE_ROOMS.md](CAVE_ROOMS.md)。
+
+## 2026-11-21 第二大關五房
+
+CaveChapter 只傳遞一次性下一房請求和總統計；ConsumeEntry 避免單關測試混入章節。CaveResonance 把 Freeze 轉為房間實體支架進度，記憶仍只有一份。CaveTimedGate 在踩板上升緣啟動固定六秒，不靠持續踩住延時，門內防夾／通過後完成狀態由同一固定 Step 管理。 詳 [CHAPTER_TWO.md](CHAPTER_TWO.md)。
+
+## 2026-11-21 洞窟順暢度
+
+CaveRoom.PresentFrame只插值visual／camera，物理與錄影仍固定步長；Respawn重置前一姿態，無效／新啟用echo直接顯示當前pose。相機世界viewport預留頂部操作列，第三房中段平滑向上取景。 詳 [CHAPTER_TWO_FLOW_REVIEW.md](CHAPTER_TWO_FLOW_REVIEW.md)。
+
+## 2026-11-22 洞窟拍攝呈現
+
+CaveCapturePresentation由CaveRoom持有，固定Step更新顯示時鐘、成功動作觸發，僅OnGUI繪製，不接管記憶或模擬。暫停不Tick，Respawn清效果，OnDestroy釋放顆粒Texture／相機聲Clip。詳 [CAVE_CAPTURE.md](CAVE_CAPTURE.md)。

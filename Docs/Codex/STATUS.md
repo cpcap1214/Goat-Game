@@ -1,3 +1,141 @@
+# 2026-12-11 — 五區 Web 重建與推送準備
+
+使用者追加授權「先重新建置，然後再 push」。本段取代下方舊日期段落的本輪不建 Web／不推送狀態；未授權更新 itch.io。
+
+- PASS：真實 Unity 6000.6.0f1 WebBuilder.Build，最終 BuildReport Succeeded、0 errors／3 warnings。明確包含 19 場景：MainMenu、十二正式房、Ending 與五個能力／素材 Debug 場景；第五區仍未開放。
+- PASS：Arc 瀏覽器載入本機新版 Web，主選單／五區列表、3-1 與 4-1 場景入口、3-1 移動／定格／錄影畫面／保存後播放提示、R 重試及 Esc 暫停／返回選單。此為限定操作抽查，未在瀏覽器完整通關十二房；未宣稱瀏覽器 Console 全無錯誤。
+- PASS：ZIP CRC、全檔內容與 Web 目錄一致、載入檔案存在。交付 `Artifacts/itch-release/Goat-Tower-Again-Five-Areas-Web-20261211.zip`，79,907,197 bytes；SHA-256 `f823b1e788ac807bd1b88142e9a71fe36d05e05b433b6d3092c46d5520f0bc40`；版本 `FCB24457DC3A1388`。
+- 原五區整合測試：PlayMode 79/79、EditMode 36/36；本次 Web 場景清單修正後再由真實 Editor 編譯建置。未重跑完整測試集。
+- Git 已整合 origin/main 的地形素材包，.gitignore 保留雙方規則。提交僅含此次整合所需來源／場景／素材／文件；Recovery、既有 URP 全域設定變動、其他稽核文件與 ROOM_LAYOUTS 刪除保持本機原狀。
+
+證據：`Artifacts/Logs/web-build.txt`、`Artifacts/QA/FiveAreasWeb-20261211/scenes.txt`、`package-validation.json`、`browser-smoke.json`、`staging-audit.json`。建置命令使用 Unity Pipeline `eval --detach` 執行 `OneMoreTime.EditorTools.WebBuilder.Build()`；打包命令 `python3 Tools/omt.py package-web`。預覽 `http://127.0.0.1:8775/`（本機伺服器需保持執行）。Web 產物放在本機 Artifacts，不納入 Git；公開網站維持原已發布版本。
+
+---
+
+# 2026-12-11 — 五區旅程整合完成（Editor 驗證）
+
+使用者確認五區方案並要求先備份、暫不處理 Web。已以 PR #3（234a8a12a02c0da299ed1fc4489459437f3fd740）的五區規劃整合本機：森林 Main_Room01–03；瀑布 Main_Room05／06／08；洞窟與宅邸各三個全新 Campaign/Area03_Room01–03、Area04_Room01–03。第五區未開放，濾鏡練習保留但不是正式第五區。
+
+本機原洞窟前五房的內容重新編排為停格橋／逆向高塔／逆行石門，原宅邸六、七房重分為閃光教學／水晶殘廳／宅邸深處，移除重複入口蘑菇井並補上宅邸末段踏階。第三區啟用倒播／按住暫停，第四區取得閃光；定格及錄影各一份可共存，R／死亡保留，換房清除。共用 motor 保留本機蘑菇運動、青苔及 rewind state，同時整合 PR 的雙分身承載及落地防疊高。新區 Shift 手勢用模擬時鐘計時。
+
+GameStructure 統一正式十二房、選關與能力累積；主選單保留開場與 PR 的能力／五區／素材頁。舊八房主線移除，Main_Room04／07 已由 Unity API 刪除；共用素材及原 Cave_Room01–07 改編來源保留、不列正式入口。第四區結束顯示第五區未開放，不提前播放最終結局。
+
+備份：`/Users/cpcap/Goat-Game-Backups/20261211-five-areas/project-before.tgz`，3,950 檔案、686,189,286 bytes，已逐檔 SHA-256 校驗；含 Git／未提交與未追蹤原始檔／既有 Artifacts，排除可重建快取。附 manifest、working.patch、git-status。
+
+PASS：真實 Unity 6000.6.0f1 編譯／生成，PlayMode **79/79**、EditMode **36/36**；六個新房均以實際 InputFrame 從 spawn 完整走至出口（已知解法，零死亡），新區自訂鍵盤錄影／倒播／暫停測試，主線場景順序／新六房轉場 fixture、雙記憶／R／閃光持久性、原 motor／回放／按鍵回歸。生成重跑六場景物件數與 GUID 一致、保留非管理根物件、無缺腳本／圖；18 個正式／Debug 場景的腳本 GUID 檢查及本次差異格式通過。實際 Play 中相機渲染六房入口並抽查。
+
+NOT RUN：真人十二房完整試玩、新手節奏、全場景 HUD 視覺與聲音主觀驗收、全歷史／封存測試。Web 建置／瀏覽器／發布依本輪要求未執行，原交付 ZIP 保留。沒有 commit、push 或合併遠端 PR。
+
+啟動：Unity 開 `Assets/_OneMoreTime/Scenes/MainMenu.unity` 按 Play；選「五區選關／玩法測試」，區名可從該區連玩，單房按鈕為練習。重建：Tools → One More Time → Build Five Area Campaign。詳細規格 [FIVE_AREAS.md](FIVE_AREAS.md)，證據 `Artifacts/QA/FiveAreas-20261211/`。已完成本輪整合與可執行驗證，下一步為實際試玩節奏；第五區等待後續設計，不自行擴充。
+
+---
+
+# 2026-11-24 — 玩法測試改為兩大關入口
+
+玩法測試選單只顯示「第一大關」「第二大關」與返回主選單。第一大關沿用現有開場劇情後進 Main_Room01；第二大關直接開始 CaveChapter 的七房流程；兩者使用正式旅程規則及共用按鍵。舊 Debug 場景保留但不列出。本次只修改 MenuScreen，不改關卡機制。真實 Unity 編譯與 Web 建置 PASS（0 errors / 5 warnings，46.28 秒）；ZIP 根目錄 index.html 與 CRC PASS。交付 Artifacts/itch-release/Goat-Tower-Again-Two-Chapters.zip。此次未重跑完整玩法測試，未更新 itch.io。
+
+---
+
+# 2026-11-24 — PR #2 與第二大關整合（Web 建置完成）
+
+已匯入 W35L3YL0/Goat-Game PR #2，head 08ab07a2e048a264836641b775bd78ed63f404cf。保留本機洞窟七房、Adventure 素材、蘑菇移動與尚未提交的其他修改。復原第一章／開場必要的已刪除資產，未推送遠端。
+
+主線：MainMenu 現有攝影大賽劇情 → Main_Room01–08 → Cave_Room01–07。正式旅程第八房離場自動進入 CaveChapter.Start；Debug 仍獨立。SceneFlow.CampaignScenePaths 統一 Editor 與 Web 主線清單。
+
+洞窟共用 ShutterAbility / RewindPlaytest / KeyBindings：原地定格及替換；長按選定錄影鍵 0.25 秒開始，短按保存、可見回溯到錄影起點、播放與重播；R 保留記憶，錄影中 R／死亡沿 PR 保存回溯。洞窟落石、蘑菇、崩塌平台、吊燈、霧、限時門狀態隨錄影回溯；石像／已取得裝備／已啟動支架屬持久進度。按鍵設定跨章節沿用，閃光使用獨立 Flashlight 綁定（預設 I / V），互動使用 W / Up。
+
+驗證：真實 Unity 6000.6.0f1 編譯及 Editor Build Settings 配置成功。首次 PlayMode 300 項 288 PASS / 12 FAIL，包含三個新串接 fixture 通過；已修整合後三個舊測試的狀態／時序預期、Input System release callback 快取讀取錯誤，並更新 PR 本身三個過時的場景值測試。使用者要求停止進一步測試並立即出包，最後修改未重跑完整 suite，不宣稱全通過。
+
+Unity CLI / Pipeline 的 localhost 呼叫被本工作階段 socket 權限拒絕（127.0.0.1:7800，EPERM）；未修改沙箱或擴大權限。使用專案既有 EditorBridge 執行真實 Editor 編譯／測試／WebBuilder。備份：Artifacts/Integration-20261124/before-integration.tgz。沒有重裝 Editor、升級套件或停止使用者 Editor。
+
+使用者已授權上傳 itch.io 並要求立即交付。Web build Succeeded，errors=0，warnings=9，耗時 101.19 秒。產物 Artifacts/itch-release/Goat-Tower-Again-Web-20261124.zip，57,195,903 bytes，SHA256 563f48ad1972ed0c75d1bd74ad4ed124164e3f654badd795caf9140531af9f75。正在更新現有 itch.io 頁面。未宣稱最終版完整回歸或真人通關通過。
+
+---
+
+# 2026-11-23 — 第六、七房完成（目前狀態）
+
+第二大關已延伸為 **1→7**。第六房「閃光舊宅」包含蘑菇井、水晶踏階、暖燈宅邸、家具上方路線、X 取得閃光燈、F 暫時驅散迷霧；第七房「水晶殘廳」將 7.1／7.2／7.3 合為一場景，包含破損階梯、踩後搖晃 1.65 秒再墜落的吊燈、迷霧與不可站立的危險殘骸。前五房配置未重建。選關、整章房數、HUD、手冊、Editor Build Settings、WebBuilder 已更新。
+
+F 是獨立裝備，不占用 E/Q 單一記憶；R／死亡保留已取得裝備與已存記憶；換房只繼承裝備和章節統計。單獨進第七房直接附閃光燈。霧清晰六秒、閃光冷卻 1.2 秒，暫停凍結所有新機關時鐘。洞窟死亡錄影檢視不再被 Esc／失焦切到隱藏暫停，已補真實 Keyboard edge 回歸測試。
+
+PASS：真實 Unity 編譯、PlayMode **104/104**、EditMode **24/24**、兩個新房從 spawn 以真實 InputFrame 完整零死亡到出口、1→7 轉場 fixture、19 場景／21 Prefab 引用檢查、原生畫面抽查、Web 建置與瀏覽器 6／7 入口及 D/F/Q 操作、git diff --check。全 suite 後僅更新 MenuScreen 的七房／X/F 操作文案，已再編譯並在新 Web 畫面驗證。
+
+Web：`Artifacts/Web`，版本 `5C8C855E6306A8FD`，BuildReport Succeeded / errors=0 / warnings=1。同步 CLI 等待曾逾時，Editor 持續完成；以 web-job.txt、BuildReport 與實際瀏覽器驗證為準。原有 URP FSR shader warning 仍存在；未宣稱已修所有技術債。NOT RUN：真人完整 1→7／新手節奏、聲音主觀聽感、低階裝置／Web GPU／GC 量測。沒有遠端推送／發布。
+
+Editor 留在 `Assets/_OneMoreTime/Scenes/Cave/Cave_Select.unity` 的 Edit Mode。Play 可選第六／七房；本機預覽 http://127.0.0.1:8765/ 由 Python PID 42396 提供 `Artifacts/Web`。測試／建置對 PlayerSettings 的副作用已按開工備份精確還原；其餘既有未提交內容保留。
+
+詳細設計／操作／生成： [ROOMS_06_07.md](ROOMS_06_07.md)。證據 `Artifacts/QA/Rooms67-20261123/`。下一步是使用者實際試玩節奏與視野，沒有自動發布步驟。
+
+---
+
+# 2026-11-22 — 技術債檢查（目前狀態）
+
+已完成全專案技術盤點；本輪只測試與寫報告，未修玩法。確認兩項 P1：洞窟錄影死亡檢視按 Esc 會被隱藏暫停擋住 Q/R；第一大關完成 Enter 回 MainMenu，與「前往第二大關」按鈕不一致。另列 8 項 P2、1 項 P3，區分已重現與靜態風險。詳 [TECHNICAL_DEBT_AUDIT_2026-11-22.md](TECHNICAL_DEBT_AUDIT_2026-11-22.md)。
+
+PASS：真實 Unity 編譯、PlayMode 96/96、EditMode 24/24、17 場景／19 Prefab 的缺腳本／斷引用／已刪除 GUID 檢查、目前 Build list、git diff --check。首次兩個測試入口回傳 0 項不算成功；reload 加 namespace filter 後才取得有效 suite。Web 操作與 Editor Keyboard fixture 確認上述兩個缺陷。NOT RUN：本輪全五房人工通關、新手時長、Web GPU/GC／低階機／長時間洩漏及新 Web build。
+
+「開始旅程」已於前輪完整移除：Main_Room 系列與專用邏輯刪除，共用資產移到 Adventure，主選單／場景清單及 Web 已更新。本輪再驗證引用完整與瀏覽器主選單沒有舊入口。ShutterAbility 已刪除，CaveCapturePresentation 自有 0.32 秒快門；下方拍攝回饋等段落是刪除前的歷史。
+
+證據 `Artifacts/QA/TechnicalDebt-20261122/`。測試造成的 ProjectSettings 變化已依開工備份精確還原；產品原始碼／場景／設定雜湊核對保留基線，未 commit/push/發布或升級套件。Editor 停在 Edit Mode 的 Chapter01_EchoFoothills。下一步建議先修兩個 P1 並補整合測試，尚未執行修復。
+
+---
+
+# 2026-11-22 — 第二大關拍攝回饋（最新）
+
+五個洞窟房間均新增第一大關風格的0.32秒上下快門與相機聲：E成功定格、Q開始錄影、Q成功保存時觸發；錄影期間有暖色膠片／流動齒孔、淡顆粒及REC秒數。此處只增加呈現，不加入第一大關的模擬暫停或改變既有E/Q按次規則、單一記憶、10秒、回石像與門的時序。清除／互斥拒絕不拍攝，R清除效果，暫停凍結動畫；失焦仍沿用暫停規則。
+
+PASS：真實Unity編譯，CaveRoomTests 14/14，原生Game View抽查E定格、Q開始、錄影中與Q保存。最後只降低顆粒／暖色強度並讓頂欄不透明，重新編譯和檢查畫面；沒有重跑玩法suite。沒有修改第一大關ShutterAbility或既有Debug_Rewind。NOT RUN：真人聲音聽感、整章人工鍵盤試玩與Web。未commit/push/發布。交接Cave_Select，按Play即可測試。
+
+檔案：Runtime/Cave/CaveCapturePresentation.cs、CaveRoom.cs；說明Docs/Codex/CAVE_CAPTURE.md；證據Artifacts/QA/CaveCapture-20261121/（本次跨午夜，沿用開工資料夾日期）。
+
+---
+
+# 2026-11-21 — 第二大關完整順暢度檢查（最新）
+
+已從正式第二大關入口，以實際InputFrame完整跑完1→5和真正的關卡轉場，未設中途起點／預清危險物，最終零死亡。修正第三房必須離開安全區才觸發的落石（可先在平台引落等待）、第四房正壓自動彈射弧線的落石；加落石閃紅、可見的上方視野、定格／自動彈射／低頂通道提示、第五房左路錄影提示、金色踏板。山羊／分身與相機新增純顯示補間，不改物理與記憶。
+
+PASS：Unity編譯、CaveRoomTests 13/13、五房完整自動輸入路線、生成重跑／必要引用、Game View抽查、git diff --check。正式章節時鐘約3分18秒是已知解法自動輸入及工具等待，不是新手時長。NOT RUN：真人完整鍵盤試玩／新手節奏、效能與Web。第二房連續彈射較多，保留草圖結構，是否重複仍待真人評估。沒有commit/push/發布，既有修改保留。Editor交接為Cave_Select，Play後選開始第二大關。
+
+完整發現、證據與重現：Docs/Codex/CHAPTER_TWO_FLOW_REVIEW.md；Artifacts/QA/ChapterTwoFlow-20261121/。下一步為真人完整五房試玩；以下為前輪歷史紀錄。
+
+---
+
+# 2026-11-21 — 第二大關五房串接（最新）
+
+已完成第四房回聲高塔、第五房螢火石門（5.1 / 5.2 合為第五房），與原前三房串為第二大關 1→5。每房自動轉場，終點統計整章時間／死亡；仍可五房單關練習。主選單直接開始、Debug 09 選關、第一大關完成畫面提供第二大關入口。Editor 交接為 Cave_Select。
+
+第四房：定格啟動水晶支架、清除後錄影攀升與搭乘跳高，再走側刺下降段。第五房：右側定格支架、左路錄影踩板、右路六秒限時石門與暖色出口。為遵守單一記憶，採「定格啟動世界支架，再清除並錄影」預設設計，沒有雙記憶例外。R／死亡保留支架和已存記憶；換房重置。
+
+PASS：真實 Editor 編譯，CaveRoomTests 11/11，五房轉場／記憶隔離、生成重跑／引用。核心連續段從石像 fixture 開始：第四房完整記憶搭乘到出口；第五房左路錄影→右路穿門，固定六秒剩 2.06 秒。實際 Game View 抽查選關、高塔與石門。NOT RUN：五房完整人工鍵盤通關、新手時長、Web 重建及瀏覽器。前三房場景配置未重建；既有未提交工作保留，沒有 commit / push / 發布。
+
+說明：Docs/Codex/CHAPTER_TWO.md。證據：Artifacts/QA/ChapterTwo-20261121/。下一步是人工完整五房節奏試玩；以下三房紀錄為前一輪歷史狀態，最新入口與串接以本節為準。
+
+---
+
+# 2026-11-21 — 同學設計的三個獨立洞窟關卡
+
+新增 Cave_Room01 / 02 / 03 與 Cave_Select。Room 1 的 1.1/1.2、Room 2 的 2.1/2.2 各合為本關前後段；三關互不自動串接，既有主線／回聲山麓／四小關保留。入口：MainMenu → Debug Mode → 09 螢晶洞窟，或直接開 Assets/_OneMoreTime/Scenes/Cave/Cave_Select.unity 按 Play。
+
+已實作：方向蘑菇彈射（含懸掛向下）、裝飾水晶／水晶平台、石像重生、尖刺／水坑、可反應煞停的青苔、易碎地板、延遲落下鐘乳石、E/Q 單一記憶與死前軌跡選擇。Room 3 最後上下尖刺固定不落下；分身可先觸發其他落石。易碎地板預設死亡／R 重置，Inspector 可改延時再生。九張原創程序像素圖與六種可重用 Prefab 已生成。
+
+PASS：Unity 6000.6.0f1 真實編譯／生成；CaveRoomTests 7/7、MotorTests 20/20、RewindPlaytestTests 10/10。逐段實際 InputFrame 路線：Room 1 普通段 29/29、兩個須定格段以定格／踩背／再起跳測試通過；Room 2 31/31；Room 3 在引落石後 32/32。這是分段起點 fixture，不是連續完整通關或新手時長。生成器重跑物件數一致、三關無 Missing Script；實際 Game View 的起點、水晶平台、最後尖刺通道與選關畫面已檢查。
+
+證據：Artifacts/QA/CaveRooms-20261121/。說明／可調數值：Docs/Codex/CAVE_ROOMS.md。NOT RUN：完整人工鍵盤通關、新手難度與時間、Web 重建與瀏覽器驗證。WebBuilder 清單已納入新場景，但現有 Artifacts/Web 成品沒有更新。沒有 commit、push 或發布。下一步：同學從獨立選關進行節奏／難度試玩，再調整目前可配置的距離與彈射角度。
+
+---
+
+# 2026-11-17 技術債與順暢度檢查
+
+依使用者最新範圍，不審查舊四關玩法，檢查新主線房間、回聲山麓、新版回放、World 1 美術與共用系統。來源 dcc9128。完整結果：TECHNICAL_DEBT_AUDIT_2026-11-17.md。
+
+真實 Unity Editor PlayMode 共 64 項：62 PASS、2 FAIL。失敗為 Room 3 平台場景值 15 秒／生成器與測試 20 秒不一致，以及鍵盤 fixture 未產生 E 的 pressed edge，後者尚不能認定為真人輸入故障。零測試探索嘗試不算通過，script reload 後相關組別才成功執行。
+
+濾鏡首次貼圖生成實測 35.75–39.22 ms。主線／回放同步模擬微量測成本低，但不代表 Player／瀏覽器總幀率。確認缺少回放／平台視覺補間、主線／回放失焦暫停，以及 Web build 遺漏新增 debug scenes。另記錄貼圖可讀副本、DPR、載入、UI、快照配置及維護風險。GetAllocatedBytesForCurrentThread 的 1 MB sanity check 仍回傳 0，未採用零 GC 結論。
+
+證據：Artifacts/QA/TechnicalDebt-20261117/。NOT RUN：新版 Web 建置、瀏覽器 GPU／GC 幀時間、冷啟動、完整新手試玩。未修改玩法、場景、角色數值，未提交、推送或發布本次審查。下一步依報告順序修正並驗證，沒有自動改玩法。
+
+---
+
 # 2026-11-16 Q restarts active replay
 
 Tap Q during playback to restart from time zero in the forward direction, preserving the saved recording and live player/world. Holding Q still records a replacement after 0.5 seconds. Both debug tiers supported. PASS: Unity compilation; replay suite 10/10 including mid-forward/backward restart, preserved memory/player and existing hold behavior; git diff --check. First runner returned stale running status after exiting; retry passed. Evidence: Artifacts/Logs/replay-restart-tests.json. Manual keyboard playtest NOT RUN.
