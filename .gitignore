@@ -127,3 +127,6 @@ __pycache__/
 *.key
 *.p12
 *.pfx
+
+# Reviewed distributable terrain packages
+!/AssetPacks/Tileable/20261210/*.unitypackage
