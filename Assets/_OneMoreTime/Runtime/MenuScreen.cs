@@ -25,7 +25,7 @@ public sealed class MenuScreen : MonoBehaviour {
  void Awake() {
   CaveChapter.Leave();
   if (ending) { endingCinematic = new EndingCinematic(); return; }
-  titleLogo = Resources.Load<Texture2D>("Branding/GoatTowerAgain");
+  titleLogo = Resources.Load<Texture2D>("Branding/GoatTopAdventure");
   var shader = Resources.Load<Shader>("Branding/LogoMask");
   if (titleLogo && shader) titleLogoMaterial = new Material(shader);
   if (GameStructure.ConsumeSelectionRequest()) Show(Page.Campaign);

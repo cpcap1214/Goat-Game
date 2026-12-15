@@ -1,3 +1,15 @@
+## 2026-12-15 · Goat Top Adventure HD
+
+PASS · 建置 06F6C1CD09EAD3F9、ZIP 17 檔逐一比對、本機主選單、公開作者頁縮圖及遊戲頁標題，正式站遊戲 21449883 顯示三行完整新標誌與五區十五關入口。控制台有 URP Edge Adaptive Spatial Upsampling 警告。NOT RUN · 這次未重玩全關。
+
+## 2026-12-15 · 主線配樂
+
+PASS · Unity 6000.6.0f1 PlayMode 2/2，結果在 `Artifacts/AreaMusic/final.xml`。
+
+- `CampaignMusicTests.OneLoopPerArea` 依序載入 15 房、山頂結局和主選單。新配樂區檢查曲名、單一循環音源、音量、壓縮載入、播放狀態與取樣進度，同區換房保留同一音源。洞窟、結局及主選單沒有殘留新音源。
+- `FiveAreaCampaignTests.CaveScenesLoopDeepStonePulse` 驗證洞窟三房原曲、循環及暫停音量。
+- PASS · WebGL 088850204063555D 建置和 ZIP 逐檔檢查通過。本機瀏覽器進入宅邸 4-1，itch.io 訪客頁載入新版 21449398，從選關進入森林 1-1，量到持續系統音訊，未逐曲比對線上聲音。四曲各 12 秒試聽在 `Artifacts/AreaMusic/preview.mp3`。
+
 ## 2026-12-15 · Combined campaign PR checks
 
 - PASS · Unity 6000.6.0f1 ran 149 selected Play Mode tests against the combined campaign changes. Zero failed, skipped or inconclusive. This run excludes temporary capture tests. Reproduce in an isolated project copy with `-batchmode -runTests -testPlatform PlayMode -testFilter "CampaignArtTests|PhotoContestTests|FiveThreeFixTests|SpillwayTests|JournalAndFilterTests|FiveAreaRouteTests|RepeatedSurfacesPreserveRendererBounds|IceAndDamOutletsShareExtents|AllRoomsHaveDeepContinuousVolumesAndConnectedFalls|AllThreeRoomsToggleWithoutChangingCollisionTuningOrMechanisms|OriginalAndNewRoom06HaveIdenticalPhysicalInputTrajectory|ActualRoom06CrateWhirlpoolWithOverlay|ActualRoom05AcquisitionAndJumpsWithOverlay|WaterFeatureTests|ActualRoom08OpeningPhysicalJumpsWithOverlay|TitleMenuTests|MainJourneyKeepsIntroAndLoadsRoomOne|MenuLoadsAllFiveAbilityLabs|MainMenuStartsJourneyWithExistingStory|KeyBindingTests|ConnectedJourneyTests|ShutterTests|ShutterClearanceTests|RoomFiveLayoutTests|RoomFourTests|CameraEquipmentTests|RoomSevenMechanismTests|RoomSixMechanismTests|FiveAreaCampaignTests|PauseResetTests|MechanismTests" -testResults prCandidate.xml`.

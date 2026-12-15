@@ -1,3 +1,20 @@
+## 2026-12-15 · Goat Top Adventure HD
+
+已在原 itch.io 網址上更新標題、介紹、封面及 WebGL 遊戲。Unity 產品名稱、載入頁、主選單標誌均為 Goat Top Adventure。保持 No payments，先前的音樂版隱藏保留。
+
+## 2026-12-15 · 五區主線配樂
+
+四區各用一首 Suno v6-mini 純音樂，第三區沿用 Deep Stone Pulse。候選曲共八首，只下載選用的四首。生成時帳號為 Free。已依使用者同意關閉捐款，在 https://cpcap.itch.io/goat-tower-again 發布個人非營利配樂版，標示 AI Sounds，前版保留為隱藏檔。
+
+| 區域 | 採用 | 另一版 |
+| --- | --- | --- |
+| 森林 | [Acorn Aperture](https://suno.com/song/14c04067-e460-4911-a49e-4737d1ac6e22) | [備選](https://suno.com/song/a76fe157-38f9-47c4-8adf-8b8f1d49dee5) |
+| 瀑布 | [Cascade in Focus](https://suno.com/song/d5e39e0b-2921-4880-9d22-123d6a5561fa) | [備選](https://suno.com/song/96a3077f-b7b1-4e87-a22f-40c158fa23a4) |
+| 宅邸 | [The Clockwork Gallery](https://suno.com/song/523b286e-4aa1-4fe6-8c95-9ca2a18bc67b) | [備選](https://suno.com/song/3d4d2a4b-724f-45b5-967f-6612f46426ba) |
+| 雪地／櫻花林 | [Petals Under Snow](https://suno.com/song/9d7b5af1-7b07-4592-beb1-893f58ed5405) | [備選](https://suno.com/song/0e8b3335-eb61-4c81-8b2e-19c26355f309) |
+
+音檔在 `Assets/_OneMoreTime/Resources/CampaignMusic/`。以 `GameStructure.RoomScenes` 決定區域，同區共用播放進度。主選單、結局、洞窟與練習場景維持原有音樂邏輯。由 `Assets/_OneMoreTime/Scenes/MainMenu.unity` 選擇關卡試聽。
+
 ## 2026-12-15 · Campaign PR preparation
 
 The local campaign branch starts at the original repository’s main commit `947d3df`. Review the campaign controls and menu, then the photo contest, then the scenery pass. The Area 5 handoff in Unity matches the copy in this directory. Open `Assets/_OneMoreTime/Scenes/MainMenu.unity` to start a campaign.

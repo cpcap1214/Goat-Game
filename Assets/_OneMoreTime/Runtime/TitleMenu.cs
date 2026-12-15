@@ -66,8 +66,20 @@ internal static class TitleMenu {
   if(artwork)GUI.DrawTexture(new Rect(0,0,w,banner),artwork,ScaleMode.ScaleAndCrop);
   GUI.matrix=stacked?Matrix4x4.Scale(Vector3.one*(w/960f)):matrix;
   if(logo && material) {
-   if(Event.current.type==EventType.Repaint)Graphics.DrawTexture(new Rect(37,0,246,246),logo,material);
-  } else GameUI.Text(new Rect(52,40,360,164),"Goat Tower\nAgain",50,Paper,Left);
+   // Draw the wordmark directly from the cover, excluding the bright mountain to its right.
+   if(Event.current.type==EventType.Repaint) {
+    void DrawBand(int top,int bottom,int right) {
+     const float scale = .44f;
+     var uv = new Rect(64f/1408f,(1117f-bottom)/1117f,(right-64f)/1408f,(bottom-top)/1117f);
+     var dst = new Rect(49,20+(top-225)*scale,(right-64)*scale,(bottom-top)*scale);
+     Graphics.DrawTexture(dst,logo,uv,0,0,0,0,Color.white,material);
+    }
+    DrawBand(225,257,474);
+    DrawBand(257,420,515);
+    DrawBand(420,568,532);
+    DrawBand(568,675,627);
+   }
+  } else GameUI.Text(new Rect(52,40,360,164),"Goat Top\nAdventure",50,Paper,Left);
   if(stacked) {
    float scale=Mathf.Min(w/426f,(h-banner)/318f);
    GUI.matrix=Matrix4x4.TRS(new Vector3(w/2-243*scale,(h+banner)/2-371*scale,0),Quaternion.identity,Vector3.one*scale);

@@ -1,3 +1,11 @@
+## 2026-12-15 · Goat Top Adventure
+
+玩家手冊的 QR Code 仍指向 https://cpcap.itch.io/goat-tower-again 。封面原圖在 `Assets/_OneMoreTime/Resources/Branding/GoatTopAdventure.png`（1408 × 1117）。主選單以 `TitleMenu.Home` 的區域座標讀取左側字樣，替換構圖時需重新檢查。Unity 6000.6.0f1 WebGL 版本 `06F6C1CD09EAD3F9`，0 errors、10 warnings。發布檔為 `Artifacts/itch-release/Goat-Top-Adventure-HD-20261215.zip`，封裝驗證在 `Artifacts/TopRelease/package.txt`。
+
+## 2026-12-15 · 五區配樂版 WebGL
+
+Unity 6000.6.0f1 建置成功，0 errors、10 warnings。用 `unity run . -- -buildTarget WebGL -executeMethod OneMoreTime.EditorTools.WebBuilder.Build` 重建，發布檔為 `Artifacts/itch-release/Goat-Tower-Again-Music-20261215.zip`，Web 版本 `088850204063555D`。封裝檢查及五首曲目清單在 `Artifacts/AreaMusic/package.txt`、`audio-assets.txt`。配樂採 Suno Free，維持個人非商用，不啟用付款或捐款。
+
 ## 2026-12-14 · 瀑布換關修正
 
 Unity 6000.6.0f1 在獨立副本執行 `unity run . -- -buildTarget WebGL -executeMethod OneMoreTime.EditorTools.WebBuilder.Build`。WebGL 版本 `3C7EAC391DE331E2`，0 errors、10 warnings，建置報告 134,243,992 bytes。已核對四個 Build 檔案的版本雜湊及首頁引用，瀏覽器驗證範圍見 TEST_REPORT.md。
