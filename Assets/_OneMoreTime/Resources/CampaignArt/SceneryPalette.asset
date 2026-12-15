@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc68eb39995c34c758372fb0f5172626, type: 3}
+  m_Name: SceneryPalette
+  m_EditorClassIdentifier: OneMoreTime.Runtime::OneMoreTime.SceneryPalette
+  cavern: {fileID: 21300000, guid: ffe68c827cad24ee9a71c14868a30125, type: 3}
+  rock: {fileID: 21300000, guid: eb60cb0e74eaa4848854b04162a79ef7, type: 3}
+  ceiling: {fileID: 21300000, guid: 1a8e038d6e1784ac4bd512237b820d07, type: 3}
+  crystal: {fileID: 21300000, guid: 32d106ec3f1d5427aa4088391e17ab81, type: 3}
+  pool: {fileID: 21300000, guid: 4b1adfa99fb6e4c24936b5f120774342, type: 3}
+  cherry: {fileID: 21300000, guid: c3d6e268a6b7448489afa10427c549f3, type: 3}

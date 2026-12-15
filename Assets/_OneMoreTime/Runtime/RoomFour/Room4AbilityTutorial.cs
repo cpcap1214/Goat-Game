@@ -49,7 +49,9 @@ public sealed class Room4AbilityTutorial:MonoBehaviour {
   if(crateSource!=null)crateSource.spawningEnabled=Unlocked;
  }
  float NormalSize=>10f/Mathf.Max(.1f,room.view.aspect);
- void Update(){if(!AutoTick)return;if(replay.Controls.IsOpen){replay.Controls.Tick();return;}var k=Keyboard.current;if(k==null)return;
+ void Update(){if(!AutoTick)return;
+  if(!replay.Paused&&replay.Controls.Pause.BeginLesson(replay)){replay.SetPaused(true);input.Clear();held=false;pending=default;return;}
+  if(replay.Controls.IsOpen){replay.Controls.Tick();return;}var k=Keyboard.current;if(k==null)return;
   if(KeyBindings.WasPressed(GameAction.Pause)){replay.SetPaused(!replay.Paused);input.Clear();held=false;pending=default;}
   if(replay.Paused||room.IsReviving)return;
   input.Poll();held=KeyBindings.IsHeld(GameAction.RecordReplay);
@@ -95,7 +97,7 @@ public sealed class Room4AbilityTutorial:MonoBehaviour {
    fallStep=Mathf.Min(fallStep,remaining/Mathf.Max(.01f,Mathf.Abs(room.player.Velocity.y)+room.player.tuning.gravity*fallStep));
    if(fallStep>0)room.player.Step(default,fallStep);
    zoomBlend=Mathf.Clamp01(zoomBlend+dt/Mathf.Max(.01f,zoomInDuration));
-   if(room.player.Position.y<=waterSurface+holdDistance+holdTolerance){var state=room.player.CaptureRewind();state.velocity=Vector2.zero;GameplaySpeed=0;room.player.RestoreRewind(state);releaseRequired=recordHeld;CurrentPhase=Phase.AwaitRecord;time=0;}
+   if(room.player.Position.y<=waterSurface+holdDistance+holdTolerance){var state=room.player.CaptureRewind();state.velocity=Vector2.zero;GameplaySpeed=0;room.player.RestoreRewind(state);releaseRequired=recordHeld;CurrentPhase=Phase.AwaitRecord;time=0;replay.Controls.Pause.QueueLesson(1);}
   }else if(CurrentPhase==Phase.AwaitRecord){
    zoomBlend=Mathf.Clamp01(zoomBlend+dt/Mathf.Max(.01f,zoomInDuration));
    if(!recordHeld)releaseRequired=false;
@@ -148,7 +150,7 @@ public sealed class Room4AbilityTutorial:MonoBehaviour {
   if(!replay.Paused&&Unlocked&&(CurrentPhase==Phase.Playing))replay.DrawHUD();
   room.shutter?.DrawOverlay();
   GameUI.Begin(room.font);
-  if(!replay.Paused&&TutorialPromptAlpha>0)GameUI.Text(new Rect(70,455,820,45),TutorialPrompt,23,new Color(1,1,1,TutorialPromptAlpha),TextAnchor.MiddleCenter);
+  if(!replay.Paused&&TutorialPromptAlpha>0)GameUI.Hint(TutorialPrompt,TutorialPromptAlpha);
   if(CurrentPhase==Phase.Complete){GameUI.Frame(new Rect(240,180,480,180));GameUI.Text(new Rect(265,200,430,50),"瀑布 2-1 完成",25,GameUI.Cream,TextAnchor.MiddleCenter);if(GameUI.Button(new Rect(300,280,360,45),"Main menu"))SceneFlow.Load(0);}
   if(Fade>0){GUI.matrix=Matrix4x4.identity;GameUI.Panel(new Rect(0,0,Screen.width,Screen.height),new Color(0,0,0,Fade));}
   if(replay.Paused)replay.DrawHUD();

@@ -33,11 +33,7 @@ internal static class CaveHUD {
   GameUI.Panel(new Rect(686,36,252,5),new Color(.17f,.25f,.33f));
   GameUI.Panel(new Rect(686,36,length,5),tint);
   GameUI.Diamond(681+length,33,tint);
-  GameUI.ControlText(new Rect(16,501,928,37),j.Hint,16,GameUI.Cream,Center);
-  if(!string.IsNullOrEmpty(notice)){
-   GameUI.Panel(new Rect(190,456,580,32),new Color(.02f,.05f,.1f,.88f));
-   GameUI.ControlText(new Rect(190,456,580,32),notice,15,GameUI.Gold,Center);
-  }
+  GameUI.Hint(ControlPrompt.Format(string.IsNullOrEmpty(notice)?j.Hint:notice),1,512);
   if(room.memoryGates.Length>0&&room.memoryGates[0].Active){
    var gate=room.memoryGates[0];
    GameUI.Panel(new Rect(745,74,196,36),navy);

@@ -89,6 +89,29 @@ public sealed class Strata {
    patches.Add(new Patch{renderer=r,original=r.sprite,replacement=sprite,mode=r.drawMode,size=r.size});
   }
  }
+ // Visual-only infill shares the adjacent banks' world-space pattern.
+ readonly List<Sprite> cuts=new List<Sprite>();
+ public void PlaceRock(Transform parent,string name,Rect rect,int era,int order,MeshFilter shape=null){
+  if(!atlas[era])atlas[era]=Bake(era);
+  int x=Wrap(Mathf.RoundToInt(rect.x*Ppu),Period),y=Wrap(Mathf.RoundToInt(rect.y*Ppu),Period);
+  var section=new Rect(x,y,Mathf.RoundToInt(rect.width*Ppu),Mathf.RoundToInt(rect.height*Ppu));
+  var sprite=Sprite.Create(atlas[era],section,Vector2.zero,Ppu,0,SpriteMeshType.FullRect);
+  sprite.name=name;
+  cuts.Add(sprite);
+  if(shape){
+   var mesh=shape.sharedMesh;
+   var points=System.Array.ConvertAll(mesh.vertices,v=>{
+    Vector2 local=(Vector2)shape.transform.TransformPoint(v)-rect.min;
+    return new Vector2(Mathf.Clamp01(local.x/rect.width)*section.width,Mathf.Clamp01(local.y/rect.height)*section.height);
+   });
+   sprite.OverrideGeometry(points,System.Array.ConvertAll(mesh.triangles,i=>(ushort)i));
+  }
+  var r=new GameObject(name).AddComponent<SpriteRenderer>();
+  r.transform.SetParent(parent,false);
+  r.transform.position=rect.min;
+  r.sprite=sprite;
+  r.sortingOrder=order;
+ }
  public void Show(bool value){
   foreach(var p in patches)if(p.renderer){
    p.renderer.sprite=value?p.replacement:p.original;
@@ -99,6 +122,7 @@ public sealed class Strata {
  public void Dispose(){
   Show(false);
   foreach(var p in patches)Object.Destroy(p.replacement);
+  foreach(var cut in cuts)Object.Destroy(cut);
   foreach(var t in atlas)if(t)Object.Destroy(t);
  }
 }

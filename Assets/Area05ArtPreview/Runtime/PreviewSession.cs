@@ -13,6 +13,10 @@ MainGameProgress.StartOver();GameStructure.StartArea(5);}
  public static void Attach(PreviewLibrary library){tourRequested=false;Library=library;if(library.rooms.Any(r=>r.sceneName==SceneManager.GetActiveScene().name))Loaded(SceneManager.GetActiveScene(),LoadSceneMode.Single);}
  // A single scene callback owns both paths. Never start a journey from here.
  static void Loaded(Scene scene,LoadSceneMode mode){
+  if(scene.name=="Area05_SummitEnding"){
+   var ending=scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<SakuraSummitEnding>()).FirstOrDefault();
+   if(ending&&!ending.GetComponent<SummitScenery>())ending.gameObject.AddComponent<SummitScenery>();
+  }
   int slot=GameStructure.Slot(scene.name);
   if(slot<0 || slot/3!=5-1 || scene.path!=GameStructure.ScenePath(scene.name)){
    if(mode==LoadSceneMode.Single)End();

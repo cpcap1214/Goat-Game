@@ -83,6 +83,7 @@ public sealed class CaveRoom : MonoBehaviour {
  void OnDestroy(){Capture?.Dispose();}
  void Update(){
   if(!AutoTick)return;
+  if(!Paused&&!Complete&&(journey==null||!journey.Preview)&&replay.Controls.Pause.BeginLesson(replay)){SetPaused(true);return;}
   if(replay.Controls.IsOpen){replay.Controls.Tick();return;}
   if(KeyBindings.WasPressed(GameAction.Pause)&&!Complete){SetPaused(!Paused);}
   if(Paused||Complete||journey!=null&&journey.Preview)return;
@@ -195,8 +196,9 @@ public sealed class CaveRoom : MonoBehaviour {
   if(manor!=null)keys=KeyBindings.Label(GameAction.MoveLeft)+" / "+KeyBindings.Label(GameAction.MoveRight)+" 移動 · [Space] 跳 · [E] 定格 · 長按 [Q] 錄影 · [X] 互動 · [I] 閃光 · [Shift] 倒放／按住暫停";
   GameUI.ControlText(new Rect(22,31,920,22),keys+" · [R] 重試",14);
   GameUI.Panel(new Rect(0,500,960,40),new Color(.025f,.045f,.08f,1f));
-  GameUI.ControlText(new Rect(20,502,920,32),noticeTime>0?notice:manor!=null&&!Recording?manor.Hint:Action+(Recording?"  "+Recorder.Duration.ToString("0.0")+" / 10 秒":"")+"     失敗 "+Deaths+" 次",17,GameUI.Cream,TextAnchor.MiddleCenter);
-  if(PuzzleHint!=""){GameUI.Panel(new Rect(20,65,510,76),GameUI.Ink);GameUI.ControlText(new Rect(30,69,490,68),PuzzleHint,14,GameUI.Gold,TextAnchor.MiddleCenter);}
+  string tip=noticeTime>0?notice:Recording?Action+"  "+Recorder.Duration.ToString("0.0")+" / 10 秒":manor!=null?manor.Hint:Action;
+  if(!Paused)GameUI.Hint(ControlPrompt.Format(tip),1,512);
+  if(!Paused&&manor==null&&PuzzleHint!="")GameUI.Hint(ControlPrompt.Format(PuzzleHint),1,98);
   if(timedGate!=null&&(resonance.Latched||(player.Position.x>=80&&player.Position.y>=32))){GameUI.Panel(new Rect(660,65,280,58),GameUI.Ink);GameUI.Text(new Rect(675,72,250,42),timedGate.Open?"終點石門 · "+timedGate.Remaining.ToString("0.0")+" 秒":"左側錄影踏板 → 終點石門",17,timedGate.Open?GameUI.Mint:GameUI.Gold,TextAnchor.MiddleCenter);}
 
   Capture.DrawShutter();shutter.DrawOverlay();

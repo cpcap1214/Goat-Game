@@ -27,10 +27,47 @@ public sealed class RoomPlatform:MonoBehaviour {
  public void RestoreRewind(RewindState s){initialized=true;transform.position=s.position;home=s.home;Delta=s.delta;distance=s.distance;Remaining=s.remaining;EndRemaining=s.endRemaining;PreviousTop=s.previousTop;direction=s.direction;Active=s.active||ActivationLatched;WasActive=s.wasActive;InTransit=s.inTransit;JourneyStarted=s.journeyStarted;PressedPlateCount=ActivationLatched?RequiredCount:s.pressedPlateCount;Present();}
  int RequiredCount=>requiredPlates==null?0:requiredPlates.Length;
  float Top=>transform.position.y+(solid==null?0:solid.offset.y+solid.size.y/2);
- void Init(){if(initialized)return;initialized=true;home=transform.position;if(returnWhenReleased||motion==Motion.OneWayTravel){Active=WasActive=true;Present();}else if(motion==Motion.DispatchedRoute)Present();}
+ void Init(){if(initialized)return;initialized=true;home=transform.position;Approach();if(returnWhenReleased||motion==Motion.OneWayTravel){Active=WasActive=true;Present();}else if(motion==Motion.DispatchedRoute)Present();}
+ // Start on the inbound leg. Preserve the authored origin for route guides and rewind.
+ void Approach(){
+  if(!Application.isPlaying||GameStructure.Slot(gameObject.scene.name)<0)return;
+  if(motion==Motion.OneWayTravel||motion==Motion.DispatchedRoute)return;
+  var room=GetComponentInParent<MainRoom>();
+  if(room==null)return;
+  Vector2 from=plate!=null?(Vector2)plate.transform.position:room.start;
+  if(returnWhenReleased){
+   // Glide into the boarding dock during entry, then keep the original hold-to-travel rule.
+   distance=Mathf.Min(travel.magnitude*.25f,speed*.8f);
+   transform.position=home+travel.normalized*distance;
+  }else if(motion==Motion.ClosedRoute){
+   float perimeter=RouteLength(true);
+   if(perimeter<.001f)return;
+   float closest=float.MaxValue,along=0;
+   for(int i=0;i<route.Length;i++){
+    var a=route[i];var edge=route[(i+1)%route.Length]-a;
+    float len=edge.magnitude;
+    float t=Mathf.Clamp(Vector2.Dot(from-home-a,edge.normalized),0,len);
+    float gap=(from-home-a-edge.normalized*t).sqrMagnitude;
+    if(gap<closest){closest=gap;distance=along+t-Mathf.Min(t>.01f?t:Vector2.Distance(a,route[(i+route.Length-1)%route.Length]),2f);}
+    along+=len;
+   }
+   distance=Mathf.Repeat(distance,perimeter);
+   transform.position=home+RoutePosition(distance,true);
+  }else if(travel.sqrMagnitude>.001f){
+   float length=travel.magnitude;
+   // Leave enough time to step off the switch and complete the first jump.
+   float lead=cycleSeconds<=0?Mathf.Min(length*.6f,speed*1.12f)
+    :Mathf.Min(length*.3f,movementBlocker!=null ? .7f : 1.4f);
+   bool nearHome=(from-home).sqrMagnitude<=(from-home-travel).sqrMagnitude;
+   float offset=nearHome?lead:length-lead;
+   direction=nearHome?-1:1;
+   distance=cycleSeconds>0&&nearHome?2*length-offset:offset;
+   transform.position=home+travel.normalized*offset;
+  }
+ }
  // Do not Tick(0): that would still change activation and shuttle direction.
  public void HoldFrame(){Init();Delta=Vector2.zero;PreviousTop=Top;WasActive=Active;}
- public void ResetState(){Init();distance=0;direction=1;transform.position=home;Remaining=EndRemaining=0;Delta=Vector2.zero;ActivationLatched=false;PressedPlateCount=0;InTransit=JourneyStarted=false;Active=WasActive=returnWhenReleased||motion==Motion.OneWayTravel;PreviousTop=Top;Present();}
+ public void ResetState(){Init();distance=0;direction=1;transform.position=home;Approach();Remaining=EndRemaining=0;Delta=Vector2.zero;ActivationLatched=false;PressedPlateCount=0;InTransit=JourneyStarted=false;Active=WasActive=returnWhenReleased||motion==Motion.OneWayTravel;PreviousTop=Top;Present();}
  // Pool entries keep their GameObjects alive so the fixed clock and rewind snapshots retain them.
  public bool Launch(){Init();if(motion!=Motion.DispatchedRoute||InTransit)return false;distance=EndRemaining=0;transform.position=home+RoutePosition(0,false);InTransit=Active=true;WasActive=false;Delta=Vector2.zero;PreviousTop=Top;Present();return true;}
  bool GatePressed(){

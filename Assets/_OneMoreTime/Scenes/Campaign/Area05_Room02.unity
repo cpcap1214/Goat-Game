@@ -4065,8 +4065,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: OneMoreTime.Runtime::OneMoreTime.ChapterEraGroup
   hideWhenInactive: 1
   activeInPast: 1
-  solids:
-  - {fileID: 354886986}
+  solids: []
   artwork:
   - {fileID: 102632451}
   - {fileID: 1966827879}

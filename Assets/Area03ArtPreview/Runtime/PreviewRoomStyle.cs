@@ -2,7 +2,24 @@ using System.Linq;using UnityEngine;using UnityEngine.InputSystem;using OneMoreT
 namespace Area03ArtPreview{
 [DefaultExecutionOrder(1100)]public sealed class PreviewRoomStyle:MonoBehaviour{
  public GameObject Overlay{get;private set;}public bool ShowingNew=>PreviewSession.NewArt;Renderer[] hidden;bool[] enabledBefore;PreviewLibrary library;CaveRoom room;bool initialized;
- public void Apply(RoomStyle style,PreviewLibrary data){room=GetComponent<CaveRoom>();library=data;hidden=style.hiddenRoots.Select(p=>CaveArtPath.Resolve(room.transform,p)?.GetComponent<Renderer>()).Where(r=>r!=null).Distinct().ToArray();enabledBefore=hidden.Select(r=>r.enabled).ToArray();Overlay=Instantiate(style.overlay,transform);Overlay.name="Area03 editable art overlay / no physics";MushroomArt.Dress(room,Overlay);GroundSpikes();WellCrystal.Dress(room,Overlay);foreach(var b in Overlay.GetComponentsInChildren<CaveSkin>(true))b.Bind(room);initialized=true;SetArt(PreviewSession.NewArt);}
+ public void Apply(RoomStyle style,PreviewLibrary data){room=GetComponent<CaveRoom>();library=data;hidden=style.hiddenRoots.Select(p=>CaveArtPath.Resolve(room.transform,p)?.GetComponent<Renderer>()).Where(r=>r!=null).Distinct().ToArray();enabledBefore=hidden.Select(r=>r.enabled).ToArray();Overlay=Instantiate(style.overlay,transform);Overlay.name="Area03 editable art overlay / no physics";MushroomArt.Dress(room,Overlay);GroundSpikes();WellCrystal.Dress(room,Overlay);SeatPool();foreach(var b in Overlay.GetComponentsInChildren<CaveSkin>(true))b.Bind(room);initialized=true;SetArt(PreviewSession.NewArt);}
+ void SeatPool(){
+  foreach(var s in Overlay.GetComponentsInChildren<CaveSkin>(true)){
+   if(!s.name.StartsWith("Deadly water /")||s.targets.Length==0)continue;
+   var source=CaveArtPath.Resolve(room.transform,s.targetPath);
+   var hazard=source?source.GetComponent<CaveHazard>():null;
+   if(!hazard||!hazard.volume)continue;
+   var b=hazard.volume.bounds;
+   var strip=s.targets[0];
+   var palette=SceneryPalette.Load();
+   if(!palette||!palette.pool)continue;
+   // The animated sprite has transparent headroom. Its opaque bottom quarter is the ripple.
+   strip.transform.position+=Vector3.right*(b.center.x-strip.bounds.center.x);
+   for(float x=b.min.x;x<b.max.x-.001f;x+=1)
+    SceneryPalette.Place(s.transform,"Deep cave pool",palette.pool,
+     new Rect(x,b.min.y,Mathf.Min(1,b.max.x-x),b.size.y),6);
+  }
+ }
  void GroundSpikes(){
   var skins=Overlay.GetComponentsInChildren<CaveSkin>(true);
   var ledge=skins.SelectMany(s=>s.targets).First(r=>r.name=="RockPlatformMiddle");

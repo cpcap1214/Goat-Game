@@ -94,6 +94,9 @@ public sealed class ChapterOneRoom : RewindParticipant {
  }
  void Update(){
   if(!AutoTick)return;
+  if(!replay.Paused&&CurrentPhase==Phase.Playing&&replay.Controls.Pause.BeginLesson(replay)){
+   replay.SetPaused(true);input.Clear();recordHeld=switchQueued=directionQueued=shiftTracking=false;return;
+  }
   if(replay.Controls.IsOpen){replay.Controls.Tick();return;}
   var k=Keyboard.current;if(k==null)return;
   if(KeyBindings.WasPressed(GameAction.Pause)&&CurrentPhase!=Phase.Complete){replay.SetPaused(!replay.Paused);input.Clear();recordHeld=false;switchQueued=directionQueued=false;shiftTracking=false;}
@@ -186,7 +189,7 @@ public sealed class ChapterOneRoom : RewindParticipant {
    var live=room.player.CaptureRewind();room.player.ResetAt(room.checkpoint);replay.SetRetryAnchor();room.player.RestoreRewind(live);Say("Checkpoint saved");
   }
   if(ReplayAvailable&&DebugAbilities&&replayUpgradePickup!=null&&replayUpgradePickup.gameObject.activeSelf&&Vector2.Distance(room.player.Position,replayUpgradePickup.position)<=upgradePickupRadius){
-   MainGameProgress.GrantReplayUpgrade();replay.UnlockReplayUpgrade();replayUpgradePickup.gameObject.SetActive(false);Say("Reverse replay unlocked — tap Left Shift to reverse; hold to pause");
+   MainGameProgress.GrantReplayUpgrade();replay.UnlockReplayUpgrade();replay.Controls.Pause.QueueLesson(2);replayUpgradePickup.gameObject.SetActive(false);Say("Reverse replay unlocked — tap Left Shift to reverse; hold to pause");
   }
   foreach(var water in waters)if(water!=null&&water.Contains(room.player.Position)){
    MarkMovingCheckpointDeath();room.RecordDeath();
@@ -205,7 +208,7 @@ public sealed class ChapterOneRoom : RewindParticipant {
  }
  public bool TrySwitchEra(){
   if(!FilterAvailable||replay.State==RewindPlaytest.Mode.Recording||replay.State==RewindPlaytest.Mode.Rewinding)return false;
-  Past=!Past;ApplyEra();EraDepenetration.Resolve(room.player,room.roomBounds);Lens.Switch(Past);return true;
+  Lens.Capture(room.view);Past=!Past;ApplyEra();EraDepenetration.Resolve(room.player,room.roomBounds);Lens.Switch(Past);return true;
  }
  // The campaign travels downstream with basic replay. The upstream/reverse
  // puzzle remains available when this room is explicitly opened in Debug Mode.
@@ -278,7 +281,7 @@ public sealed class ChapterOneRoom : RewindParticipant {
   GameUI.Begin(room.font);Lens.Draw();
   if(CurrentPhase==Phase.Playing&&!replay.Paused&&ReplayAvailable)replay.DrawHUD();
   room.shutter?.DrawOverlay();GameUI.Begin(room.font);
-  if(!string.IsNullOrEmpty(Notice))GameUI.ControlText(new Rect(60,440,840,35),Notice,20,GameUI.Cream,TextAnchor.MiddleCenter);
+  if(!replay.Paused&&!string.IsNullOrEmpty(Notice)&&(landscape==null||!landscape.CanCollect))GameUI.Hint(ControlPrompt.Format(Notice));
   else if(CurrentPhase==Phase.Entering||CurrentPhase==Phase.Playing&&phaseTime<3)GameUI.Text(new Rect(50,400,860,40),GameStructure.CurrentLabel+" · "+roomTitle,24,GameUI.Cream,TextAnchor.MiddleCenter);
   if(Fade>0){GUI.matrix=Matrix4x4.identity;GameUI.Panel(new Rect(0,0,Screen.width,Screen.height),new Color(0,0,0,Fade));}
   // Pause remains usable even when the entry/exit fade is fully black.

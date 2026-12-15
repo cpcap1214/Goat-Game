@@ -107,7 +107,7 @@ public sealed class KeyBindingMenu {
    }
    return;
   }
-  if (keyboard.escapeKey.wasPressedThisFrame) Close();
+  if (keyboard.escapeKey.wasPressedThisFrame||keyboard.tabKey.wasPressedThisFrame) Close();
  }
 
  public void Draw() {
@@ -136,14 +136,14 @@ public sealed class KeyBindingMenu {
     capturing ? GameUI.Gold : GameUI.Cream, TextAnchor.MiddleLeft);
    var keyRect = new Rect(x + 268, y, 108, 27);
    bool fixedKey = action == GameAction.Pause;
-   GameUI.Key(keyRect, capturing ? "輸入 / Press…" : KeyBindings.Label(action), capturing);
+   GameUI.Key(keyRect, capturing ? "輸入 / Press…" : fixedKey ? "Esc / Tab" : KeyBindings.Label(action), capturing);
    GUI.enabled = previousEnabled && !fixedKey && !CapturingAction.HasValue;
    if (GUI.Button(keyRect, GUIContent.none, GUIStyle.none)) BeginCapture(action);
    GUI.enabled = previousEnabled;
   }
   string help = CapturingAction.HasValue
    ? "按新鍵；Esc 取消。Enter／H 保留給選單。 / Press a key; Esc cancels. Enter/H are reserved."
-   : "自動儲存；重複按鍵會互換。Esc 固定為暫停。 / Auto-saved; duplicate keys swap. Esc stays Pause.";
+   : "自動儲存；重複按鍵會互換。Esc 或 Tab 暫停。 / Auto-saved; duplicate keys swap. Esc or Tab pauses.";
   GameUI.Text(new Rect(88, 421, 784, 41), Status ?? help, 14,
    CapturingAction.HasValue ? GameUI.Gold : GameUI.Muted);
   GUI.enabled = previousEnabled && !CapturingAction.HasValue;

@@ -1,3 +1,37 @@
+## 2026-12-15 · Campaign PR preparation
+
+The local campaign branch starts at the original repository’s main commit `947d3df`. Review the campaign controls and menu, then the photo contest, then the scenery pass. The Area 5 handoff in Unity matches the copy in this directory. Open `Assets/_OneMoreTime/Scenes/MainMenu.unity` to start a campaign.
+
+## 2026-12-15 · Campaign scenery and missing artwork
+
+Open `Assets/_OneMoreTime/Scenes/MainMenu.unity` and use Campaign → Choose Level. The changes apply when a room loads. Authored scenes and gameplay objects are unchanged by this pass.
+
+- Forest 1-1 and 1-3 keep foliage on exposed ledges. Waterfall 2-2 matches the island skin to the switch deck. In 2-3 the grand curtain, ribbons and spray appear at the exit again, with one crest, a cave backdrop, rock ceiling and a small crystal by the passage.
+- Cavern 3-1 aligns the pool and animated ripple with its hazard. The mansion already has sufficient dressing and is unchanged.
+- In 5-3 the two era-specific signs follow their supports. The hanging wedge and the enclosed space under the river share the surrounding rock texture. The past tree and petals meet the water. The summit uses the existing broad cherry sprite and matching mountain art.
+
+The changes live under `Assets/Area0{1,2,3,5}ArtPreview/Runtime/` with direct sprite references in `Assets/_OneMoreTime/Resources/CampaignArt/SceneryPalette.asset`. The scenery changes and their regression tests are isolated in one commit for review.
+
+## 2026-12-15 · Campaign menu
+
+Play `Assets/_OneMoreTime/Scenes/MainMenu.unity`. Enter starts a full journey through the existing opening. Choose Level opens a dedicated campaign page. Area names start a fresh journey at that area's first room. The 15 screenshots lead to individual practice rooms with the existing debug rules. Returning from room selection opens this same page. Arrow keys move focus, Enter confirms and Escape goes back. Ability Practice, Asset Gallery, Controls and Settings have separate shortcuts on the title screen.
+
+`Assets/_OneMoreTime/Runtime/MenuScreen.cs` routes input, navigation and cinematics. `Assets/_OneMoreTime/Runtime/TitleMenu.cs` draws the pages in Traditional Chinese or English. The 320×180 JPEGs in `Assets/_OneMoreTime/Resources/LevelPreviews` are captures of the playable scenes, named by area and room. They are static previews. Refresh the corresponding image if a level's art changes.
+
+## 2026-12-15 · Shutter album and photography contest
+
+Start from `Assets/_OneMoreTime/Scenes/MainMenu.unity`. A successful campaign Shutter saves a 960×540 JPEG before the new echo and flash. Saving has a two-second cooldown independent of gameplay. Files go into a new folder for each run under `Application.persistentDataPath/Photographs`. Returning to the menu clears the active shortlist and leaves the files on disk. Retries, rewind and room changes retain the shortlist.
+
+At `Assets/_OneMoreTime/Scenes/Campaign/Area05_SummitEnding.unity`, take the sunset photograph with the bound Shutter key. It bypasses the cooldown and is always the last entry and initial selection. The album keeps up to eight entries, preferring different areas, rooms and camera positions. A short run offers only its actual shots. Click a thumbnail or use left/right, then click Submit photo or press Enter. The selected image wins the opening contest, is copied to `Winner.jpg` and appears with the GTA7 prize. Enter or Escape returns to the menu after the reveal.
+
+`Assets/_OneMoreTime/Runtime/PhotoRoll.cs` manages captures, storage and selection. `PhotoContest.cs` displays the album and winner in English or Traditional Chinese. If local storage is unavailable the shortlist still works in memory.
+
+## 2026-12-15 · Campaign controls, journal and era presentation
+
+Open `Assets/_OneMoreTime/Scenes/MainMenu.unity` and play the campaign. Tab and Escape toggle the journal during gameplay. Tab still switches flight in the gallery. The journal covers the five lessons, ability combinations, current room on a 15-room route map and settings. Pickups select their own lesson, with the replay lesson waiting for the bridge fall. The four area crossings show a short arrival card. Gameplay prompts share a bottom panel and resolve the current bindings.
+
+Repeating platforms start inbound and the hold-to-travel deck returns to the boarding dock on entry. Scripted lifts and the one-way statue keep their authored puzzle routes. The 5-1 glimmer sits in SnowNestedMounds. The 5-2 dam deck is scenery. Its past-only overview starts at the lantern (x = 47.6) and frames x = 46–72. Running outlets show the plate state without numeric labels. Era changes reveal the live destination inside a circular lens over a captured frame of the previous era.
+
 ## 2026-12-14 · 瀑布 2-2 → 2-3 轉場與測試更新
 
 瀑布 2-2 的升降梯完成後，ChapterOneRoom 先用 GameStructure.Next 將 Main_Room07 對應至 Main_Room08，再檢查並載入同一個目標。保留場景原始設定。Unity 6000.6.0f1 完整 EditMode 39/39、PlayMode 388/388 PASS。WebGL 3C7EAC391DE331E2 已建置，瀏覽器選關驗證通過。

@@ -31,7 +31,7 @@ public sealed class AbilityLab:MonoBehaviour {
   var frame=input.Consume();
   if(frame.freeze&&replay.TryUseShutter(shutter))return;
   if(filterQueued&&replay.State!=RewindPlaytest.Mode.Recording&&replay.State!=RewindPlaytest.Mode.Rewinding){
-   past=!past;ApplyEra();EraDepenetration.Resolve(replay.player,replay.bounds);lens.Switch(past);
+   lens.Capture(replay.view);past=!past;ApplyEra();EraDepenetration.Resolve(replay.player,replay.bounds);lens.Switch(past);
   }
   filterQueued=false;lens.Tick(RewindPlaytest.StepSeconds);
   replay.Step(frame,recording,directionQueued,tier>=3&&KeyBindings.IsHeld(GameAction.ReplayDirection),shutter.echo);directionQueued=false;
@@ -40,7 +40,7 @@ public sealed class AbilityLab:MonoBehaviour {
  }
  void ApplyEra(){replay.SetEra(past);foreach(var group in eras)group.Apply(past);Physics2D.SyncTransforms();}
  void OnGUI(){
-  if(tier>=5)lens.Draw();
+  if(tier>=5){GameUI.Begin(replay.font);lens.Draw();}
   // The lab owns presentation because its MainRoom component is disabled.
   // Use the same full-screen snap as the main rooms, beneath the pause UI.
   shutter?.DrawOverlay();

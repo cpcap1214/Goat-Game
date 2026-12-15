@@ -12,7 +12,7 @@ public sealed class PreviewRoomStyle:MonoBehaviour{
  ChapterOneRoom flow;
  Transform snow,past,range;
  SpriteRenderer[] peaks;
- SpriteRenderer[] originals;
+ Renderer[] originals;
  bool[] wasHidden;
  FifthSkin[] skins;OutletVisual[] outlets;
  public void Apply(RoomStyle style,PreviewLibrary library){
@@ -28,12 +28,48 @@ public sealed class PreviewRoomStyle:MonoBehaviour{
    originals=originals.Concat(art.Where(r=>r==span||r.name=="Broken hanging plank"||r.name=="Broken rope post")).Distinct().ToArray();
    crossing=new FirstCrossing(span,snow,past);
   }
+  if(style.sceneName=="Area05_Room03")DressClimb();
   wasHidden=originals.Select(x=>x.forceRenderingOff).ToArray();
   range=Overlay.transform.Find("Distant peaks");peaks=range.GetComponentsInChildren<SpriteRenderer>();
   outlets=Overlay.GetComponentsInChildren<OutletVisual>(true);skins=Overlay.GetComponentsInChildren<FifthSkin>(true);
   foreach(var s in skins)s.Bind(transform);
   surfaces=new SurfaceMix(transform);
   SetArt(PreviewSession.NewArt);
+ }
+ void DressClimb(){
+  var upper=transform.Find("Upper half managed");
+  if(!upper)return;
+  // Only show the directions when there is a landing beneath them.
+  RouteSign(upper.Find("Scenery/Go left"),snow);
+  RouteSign(upper.Find("Scenery/Continue right"),past);
+  // In the past the painted ripple line is below the frozen surface.
+  foreach(Transform prop in past)
+   if((prop.name=="TreeBroad"||prop.name=="PetalMound")&&prop.position.y>85&&prop.position.x>83)
+    prop.position+=Vector3.down*.38f;
+  var wedge=upper.Find("Terrain/Spiked hanging wedge");
+  var mesh=wedge?wedge.GetComponent<MeshFilter>():null;
+  for(int era=0;era<2;era++){
+   var parent=era==0?snow:past;
+   // Enclosed space between contour 15 and the underside of the river.
+   strata.PlaceRock(parent,"River foundation",new Rect(83.2f,73,10.8f,6),era,-1);
+   if(!mesh||!mesh.sharedMesh)continue;
+   var face=mesh.GetComponent<MeshRenderer>();
+   var b=face.bounds;
+   strata.PlaceRock(parent,"Suspended rock",new Rect(b.min,b.size),era,face.sortingOrder,mesh);
+   if(era==0)originals=originals.Append(face).ToArray();
+  }
+ }
+ void RouteSign(Transform sign,Transform era){
+  if(!sign||!sign.TryGetComponent<SpriteRenderer>(out var source))return;
+  var copy=new GameObject(sign.name).AddComponent<SpriteRenderer>();
+  copy.transform.SetPositionAndRotation(sign.position,sign.rotation);
+  copy.transform.localScale=sign.lossyScale;
+  copy.transform.SetParent(era,true);
+  copy.sprite=source.sprite;
+  copy.sharedMaterial=source.sharedMaterial;
+  copy.flipX=source.flipX;
+  copy.sortingOrder=source.sortingOrder;
+  originals=originals.Append(source).ToArray();
  }
  public void SetArt(bool value){
   PreviewSession.NewArt=value;Overlay.SetActive(value);strata.Show(value);surfaces.Show(value);

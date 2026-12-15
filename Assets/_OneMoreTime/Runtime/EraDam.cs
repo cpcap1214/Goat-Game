@@ -32,11 +32,11 @@ public sealed class EraDam:RewindParticipant {
   bool past=landscape.flow.Past;
   for(int i=0;i<pastFlows.Length;i++){
    bool open=Open(i);pastFlows[i].SetActive(past&&open);presentIce[i].SetActive(!past&&open);
-   if(i<panelCounters.Length)panelCounters[i].text=(i%2==0?"A ":"B ")+(open?"1":"0");
+   if(i<panelCounters.Length && panelCounters[i])panelCounters[i].text=string.Empty;
    // Stream bands animate independently of the visible era.
    foreach(Transform body in pastFlows[i].transform)foreach(Transform band in body){var p=band.position;p.y=5.8f-Mathf.Repeat(phase*2+band.GetSiblingIndex()*2.4f,10.8f);band.position=p;}
   }
-  if(counter!=null)counter.text=SelectedB?"A 0 / B 1":"A 1 / B 0";
+  if(counter!=null)counter.text=string.Empty;
  }
  public bool WouldEmbed(Rect body,bool past){
   if(past)return false;

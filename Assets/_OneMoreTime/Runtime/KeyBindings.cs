@@ -57,7 +57,7 @@ public static class KeyBindings {
    default:var name=key.ToString();return name.StartsWith("Digit",StringComparison.Ordinal)?name.Substring(5):name;
   }
  }
- public static bool IsBindable(Key key)=>key!=Key.None&&key!=Key.Escape&&key!=Key.Enter&&key!=Key.NumpadEnter&&key!=Key.H&&Enum.IsDefined(typeof(Key),key);
+ public static bool IsBindable(Key key)=>key!=Key.None&&key!=Key.Tab&&key!=Key.Escape&&key!=Key.Enter&&key!=Key.NumpadEnter&&key!=Key.H&&Enum.IsDefined(typeof(Key),key);
  public static bool SetBinding(GameAction action,Key key){
   EnsureLoaded();if(!ValidAction(action)||action==GameAction.Pause||!IsBindable(key))return false;
   action=Canonical(action);var previous=Get(action);
@@ -78,11 +78,19 @@ public static class KeyBindings {
    bool current=data!=null&&data.version==2&&data.keys!=null&&data.keys.Length==editable.Length;
    if(legacy||current){
     var seen=new HashSet<Key>();bool valid=true;
-    foreach(int raw in data.keys){var key=(Key)raw;if(!IsBindable(key)||!seen.Add(key)){valid=false;break;}}
+    foreach(int raw in data.keys){var key=(Key)raw;if((key!=Key.Tab&&!IsBindable(key))||!seen.Add(key)){valid=false;break;}}
     if(valid){
      for(int i=0;i<data.keys.Length;i++)bindings[(int)editable[i]]=(Key)data.keys[i];
+     if(legacy){bindings[(int)GameAction.Flashlight]=MigratedFlashlightKey(seen);seen.Add(bindings[(int)GameAction.Flashlight]);}
+     // Only migrate the old Tab assignment. Preserve all other custom bindings.
+     if(seen.Contains(Key.Tab)){
+      foreach(var action in editable)if(bindings[(int)action]==Key.Tab){
+       Key fallback=Preset(0)[(int)action];
+       bindings[(int)action]=seen.Contains(fallback)?MigratedFlashlightKey(seen):fallback;
+      }
+     }
      bindings[(int)GameAction.Interact]=bindings[(int)GameAction.MoveUp];
-     if(legacy){bindings[(int)GameAction.Flashlight]=MigratedFlashlightKey(seen);Save();}
+     if(legacy||seen.Contains(Key.Tab))Save();
     }
    }
   }catch(ArgumentException){/* Old/corrupt preferences must never prevent play. */}
@@ -120,7 +128,8 @@ public static class KeyBindings {
   return control;
  }
  public static bool IsHeld(GameAction action)=>Control(action)?.isPressed??false;
- public static bool WasPressed(GameAction action)=>Control(action)?.wasPressedThisFrame??false;
+ public static bool WasPressed(GameAction action)=>(Control(action)?.wasPressedThisFrame??false)
+  ||(action==GameAction.Pause&&Keyboard.current!=null&&Keyboard.current.tabKey.wasPressedThisFrame);
  public static bool WasReleased(GameAction action)=>Control(action)?.wasReleasedThisFrame??false;
  // Used by the adapter's reset latch, independent of menu suppression.
  public static bool AnyGameplayKeyHeld(){EnsureLoaded();var keyboard=Keyboard.current;if(keyboard==null)return false;foreach(var action in editable)if(keyboard[Get(action)].isPressed)return true;return false;}

@@ -49,6 +49,7 @@ public sealed class MainRoom : MonoBehaviour {
  void OnDestroy(){if(replay!=null){replay.Retried-=BeginRevival;replay.Died-=RecordDeath;}Revival?.Cancel();}
  void Update(){
   if(!AutoTick)return;
+  if(!Paused&&Phase==RoomPhase.Playing&&!IsReviving&&Controls.Pause.BeginLesson(this)){SetPaused(true);return;}
   if(Controls.IsOpen){Controls.Tick();return;}
   var k=Keyboard.current;
   if(k!=null&&KeyBindings.WasPressed(GameAction.Pause)&&Phase!=RoomPhase.Complete)SetPaused(!Paused);
@@ -81,10 +82,12 @@ public sealed class MainRoom : MonoBehaviour {
    if(Mathf.Abs(frame.move)>.1f)moved=true;
    jumpPromptReached|=player.Position.x>=jumpPromptX;
    if(jumpPromptReached&&frame.jump)jumped=true;
-   if(shutter!=null){shutter.CheckPickup();if(frame.freeze&&shutter.Press()){input.ClearActions();Pose();return;}}
+   bool hadCamera=shutter!=null&&shutter.Unlocked;
+   if(shutter!=null){shutter.CheckPickup();if(hadCamera&&frame.freeze&&shutter.Press()){input.ClearActions();Pose();return;}}
    mechanisms?.Tick(dt);lift?.Evaluate(dt);
    player.Step(frame,dt,shutter!=null&&shutter.SupportReady,shutter!=null?shutter.Position:Vector2.zero,shutter!=null?shutter.Position:Vector2.zero,mechanisms!=null?mechanisms.platforms:null);
    shutter?.CheckPickup();mechanisms?.Evaluate();
+   if(!hadCamera&&shutter!=null&&shutter.Unlocked)Controls.Pause.QueueLesson(0);
    if(lift!=null&&lift.ReadyToBoard){lift.Board();Phase=RoomPhase.Exiting;phaseTime=0;input.Clear();}
    CheckForCheckpoint();
    foreach(var water in waterHazards)if(water!=null&&water.drowningPrefab!=null&&water.Contains(player.Position)){RecordDeath();drowning=Instantiate(water.drowningPrefab,player.Position,Quaternion.identity);drowning.autoPlay=false;drowning.target.flipX=player.Facing<0;drowning.Play();visual.renderer2D.enabled=false;input.Clear();return;}
@@ -175,7 +178,7 @@ public sealed class MainRoom : MonoBehaviour {
   GameUI.Begin(font);
   if(!Paused&&GameStructure.CurrentLabel!="")GameUI.Text(new Rect(22,12,650,28),GameStructure.CurrentLabel,20,GameUI.Gold);
   if(showTips&&Phase==RoomPhase.Playing&&!Paused&&!string.IsNullOrEmpty(Prompt)){
-   GameUI.Frame(new Rect(230,440,500,54));GameUI.ControlText(new Rect(245,448,470,38),Prompt,21,GameUI.Cream,TextAnchor.MiddleCenter);
+   GameUI.Hint(ControlPrompt.Format(Prompt));
   }
   GUI.matrix=Matrix4x4.identity;if(Fade>0)GameUI.Panel(new Rect(0,0,Screen.width,Screen.height),new Color(0,0,0,Fade));
   shutter?.DrawOverlay();

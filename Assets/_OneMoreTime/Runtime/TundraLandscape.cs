@@ -28,7 +28,7 @@ public sealed class TundraLandscape : RewindParticipant {
  public void ClearInput(){interactQueued=flashQueued=false;}
  public bool ConsumeInteraction(){
   bool collected=interactQueued&&CanCollect;interactQueued=false;
-  if(collected){FilterUnlocked=true;revealTime=4;lensItem.gameObject.SetActive(true);glimmer.gameObject.SetActive(false);flow.ApplyEra();}
+  if(collected){FilterUnlocked=true;revealTime=4;flow.replay.Controls.Pause.QueueLesson(4);lensItem.gameObject.SetActive(true);glimmer.gameObject.SetActive(false);flow.ApplyEra();}
   if(flashQueued){photoflash.Flash();flashQueued=false;}
   return collected;
  }
@@ -48,8 +48,22 @@ public sealed class TundraLandscape : RewindParticipant {
   flow.room.view.backgroundColor=Color.Lerp(flow.room.view.backgroundColor,flow.Past?pastSky:presentSky,Mathf.Clamp01(dt*8));
  }
  public bool WouldEmbed(Rect body,bool past)=>(dam!=null&&dam.WouldEmbed(body,past))||(climb!=null&&climb.WouldEmbed(body,past));
+ float damZoom;
  public void ConstrainCamera(Camera camera){
-  if(!flow.Past||pastCameraWall==null)return;
+  if(pastCameraWall==null)return;
+  float x=flow.room.player.Position.x;
+  var wall=pastCameraWall.bounds;
+  bool overview=dam!=null&&flow.Past&&x>47.6f&&x<wall.center.x;
+  if(!flow.replay.Paused)damZoom=Mathf.MoveTowards(damZoom,overview?1:0,Time.deltaTime/.4f);
+  if(damZoom>0){
+   // Include the lantern, the switch and the receiving end without seeing through the wall.
+   float blend=Mathf.SmoothStep(0,1,damZoom);
+   const float width=26;
+   camera.orthographicSize=Mathf.Lerp(camera.orthographicSize,width*.5f/camera.aspect,blend);
+   var center=new Vector3((flow.Past?wall.min.x:72)-width*.5f,2,-10);
+   camera.transform.position=Vector3.Lerp(camera.transform.position,center,blend);
+  }
+  if(!flow.Past)return;
   float half=camera.orthographicSize*camera.aspect;var p=camera.transform.position;var b=pastCameraWall.bounds;
   p.x=flow.room.player.Position.x<b.center.x?Mathf.Min(p.x,b.min.x-half):Mathf.Max(p.x,b.max.x+half);
   camera.transform.position=p;
@@ -59,8 +73,7 @@ public sealed class TundraLandscape : RewindParticipant {
  void OnGUI(){
   if(flow.CurrentPhase!=ChapterOneRoom.Phase.Playing||flow.replay.Paused)return;
   GameUI.Begin(flow.room.font);
-  if(CanCollect)GameUI.Text(new Rect(140,460,680,32),GameLanguage.English?"[E] Investigate the glimmer":"[E] 調查雪堆中的微光",20,GameUI.Cream,TextAnchor.MiddleCenter);
-  else if(revealTime>0)GameUI.Text(new Rect(100,460,760,36),GameLanguage.English?"Past Lens acquired — ["+KeyBindings.Label(GameAction.Filter)+"] to switch eras":"獲得懷舊鏡片 — ["+KeyBindings.Label(GameAction.Filter)+"] 切換現在與過去",20,GameUI.Gold,TextAnchor.MiddleCenter);
+  if(CanCollect)GameUI.Hint(GameLanguage.English?"[E] Investigate the glimmer":"[E] 調查雪堆中的微光");
  }
 }
 }

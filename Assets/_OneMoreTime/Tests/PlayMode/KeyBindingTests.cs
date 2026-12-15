@@ -87,17 +87,22 @@ public class KeyBindingTests : InputTestFixture {
   Keys();adapter.Poll();Assert.IsFalse(KeyBindings.IsHeld(GameAction.RecordReplay));
   Keys(Key.D,Key.K);adapter.Poll();frame=adapter.Consume();Assert.AreEqual(1,frame.move);Assert.IsTrue(frame.trace);Assert.IsTrue(KeyBindings.IsHeld(GameAction.RecordReplay));
  }
+ [Test]public void TabAndEscapeAreReservedForPause(){
+  Assert.IsFalse(KeyBindings.SetBinding(GameAction.RecordReplay,Key.Tab));
+  Keys(Key.Tab);Assert.IsTrue(KeyBindings.WasPressed(GameAction.Pause));
+  Keys();Keys(Key.Escape);Assert.IsTrue(KeyBindings.WasPressed(GameAction.Pause));
+ }
  [Test]public void RemappedHoldAndReleaseUseNewPhysicalKeys(){
-  KeyBindings.SetBinding(GameAction.RecordReplay,Key.Tab);KeyBindings.SetBinding(GameAction.ReplayDirection,Key.RightCtrl);
-  Keys(Key.Tab,Key.RightCtrl);Assert.IsTrue(KeyBindings.IsHeld(GameAction.RecordReplay));Assert.IsTrue(KeyBindings.WasPressed(GameAction.ReplayDirection));
+  KeyBindings.SetBinding(GameAction.RecordReplay,Key.U);KeyBindings.SetBinding(GameAction.ReplayDirection,Key.RightCtrl);
+  Keys(Key.U,Key.RightCtrl);Assert.IsTrue(KeyBindings.IsHeld(GameAction.RecordReplay));Assert.IsTrue(KeyBindings.WasPressed(GameAction.ReplayDirection));
   InputSystem.Update();Assert.IsTrue(KeyBindings.IsHeld(GameAction.RecordReplay));Assert.IsFalse(KeyBindings.WasPressed(GameAction.ReplayDirection));
   Keys();Assert.IsFalse(KeyBindings.IsHeld(GameAction.RecordReplay));Assert.IsTrue(KeyBindings.WasReleased(GameAction.ReplayDirection));
  }
  [Test]public void CapturedKeyReleasedInsideMenuWorksOnFirstGameplayPress(){
-  Keys(Key.Tab);KeyBindings.SetBinding(GameAction.RecordReplay,Key.Tab);
+  Keys(Key.U);KeyBindings.SetBinding(GameAction.RecordReplay,Key.U);
   Keys(); // Menu capture is finished; gameplay does not poll this release.
   KeyBindings.SuppressUntilRelease(); // Closing the menu refreshes held keys.
-  Keys(Key.Tab);Assert.IsTrue(KeyBindings.IsHeld(GameAction.RecordReplay));Assert.IsTrue(KeyBindings.WasPressed(GameAction.RecordReplay));
+  Keys(Key.U);Assert.IsTrue(KeyBindings.IsHeld(GameAction.RecordReplay));Assert.IsTrue(KeyBindings.WasPressed(GameAction.RecordReplay));
  }
  [Test]public void ReleaseDuringEntryAnimationDoesNotEatNextPress(){
   Keys(Key.K);KeyBindings.SuppressUntilRelease();Keys();
@@ -185,23 +190,23 @@ public class KeyBindingTests : InputTestFixture {
   // Exercise the real keyboard-facing Update/FixedUpdate methods without a
   // second automatic simulation tick from the player loop.
   room.enabled=false;room.AutoTick=true;room.UnlockReplayUpgrade();
-  KeyBindings.SetBinding(GameAction.RecordReplay,Key.Tab);KeyBindings.SetBinding(GameAction.ReplayDirection,Key.RightCtrl);
+  KeyBindings.SetBinding(GameAction.RecordReplay,Key.U);KeyBindings.SetBinding(GameAction.ReplayDirection,Key.RightCtrl);
   void Pump(params Key[] keys){Keys(keys);room.SendMessage("Update");room.SendMessage("FixedUpdate");}
   Pump(); // Release any scene-entry suppression before the first gesture.
-  for(int i=0;i<12;i++)Pump(Key.Tab);
+  for(int i=0;i<12;i++)Pump(Key.U);
   Assert.AreEqual(RewindPlaytest.Mode.Idle,room.State,"The custom record key must still respect the 0.25-second hold");
   Assert.That(room.HoldProgress,Is.EqualTo(.96f).Within(.001f));
-  Pump(Key.Tab);Assert.AreEqual(RewindPlaytest.Mode.Recording,room.State);
+  Pump(Key.U);Assert.AreEqual(RewindPlaytest.Mode.Recording,room.State);
   var recordingStart=room.player.Position;Pump();Assert.AreEqual(RewindPlaytest.Mode.Recording,room.State,"Releasing the initial hold must not finish the clip");
   for(int i=0;i<45;i++)Pump(KeyBindings.Get(GameAction.MoveRight));
   Assert.Greater(room.player.Position.x,recordingStart.x+1);
-  Pump(Key.Tab);Pump();
+  Pump(Key.U);Pump();
   Assert.AreEqual(RewindPlaytest.Mode.Rewinding,room.State);
   Assert.Greater(room.player.Position.x,recordingStart.x+.5f,"Finishing should visibly rewind over several ticks, not teleport immediately");
   for(int i=0;i<60&&room.State==RewindPlaytest.Mode.Rewinding;i++)Pump();
   Assert.AreEqual(RewindPlaytest.Mode.Ready,room.State);Assert.IsNotNull(room.Memory);
   Assert.That(Vector2.Distance(recordingStart,room.player.Position),Is.LessThan(.001f));
-  Pump(Key.Tab);Pump();Assert.AreEqual(RewindPlaytest.Mode.Playing,room.State);
+  Pump(Key.U);Pump();Assert.AreEqual(RewindPlaytest.Mode.Playing,room.State);
   for(int i=0;i<8;i++)Pump();
   float cursor=room.PlaybackSeconds;var echoPosition=room.echo.Pose.position;var platformPosition=room.platforms[0].transform.position;
   for(int i=0;i<20;i++)Pump(Key.RightCtrl);
@@ -212,11 +217,15 @@ public class KeyBindingTests : InputTestFixture {
  [UnityTest]public IEnumerator NewCavernUsesConfiguredRecordReverseAndHoldKeys(){
   MainGameProgress.BeginDebug();CaveChapter.Leave();EditorSceneManager.LoadSceneInPlayMode(GameStructure.ScenePath("Area03_Room01"),new LoadSceneParameters(LoadSceneMode.Single));yield return null;
   var cave=Object.FindAnyObjectByType<CaveRoom>();cave.enabled=false;cave.AutoTick=true;cave.SetPaused(false);cave.player.ResetAt(cave.journey.upgrade.transform.position);cave.journey.TakeUpgrade();cave.player.ResetAt(new Vector2(64,19));
-  KeyBindings.SetBinding(GameAction.RecordReplay,Key.Tab);KeyBindings.SetBinding(GameAction.ReplayDirection,Key.RightCtrl);
+  KeyBindings.SetBinding(GameAction.RecordReplay,Key.U);KeyBindings.SetBinding(GameAction.ReplayDirection,Key.RightCtrl);
   void Pump(params Key[] keys){Keys(keys);cave.SendMessage("Update");cave.SendMessage("FixedUpdate");}
-  Pump();for(int i=0;i<13;i++)Pump(Key.Tab);Pump();Assert.IsTrue(cave.Recording);
-  for(int i=0;i<35;i++)Pump();Pump(Key.Tab);Pump();for(int i=0;i<70;i++)Pump();Assert.AreEqual(RewindPlaytest.Mode.Ready,cave.replay.State);
-  Pump(Key.Tab);Pump();Assert.AreEqual(RewindPlaytest.Mode.Playing,cave.replay.State);float time=cave.replay.PlaybackSeconds;
+  Pump();
+  Assert.IsTrue(cave.Paused,"The advanced replay lesson opens after pickup");
+  Assert.AreEqual(2,cave.replay.Controls.Pause.Selected);
+  Pump(Key.Tab);Pump();Assert.IsFalse(cave.Paused);
+  for(int i=0;i<13;i++)Pump(Key.U);Pump();Assert.IsTrue(cave.Recording);
+  for(int i=0;i<35;i++)Pump();Pump(Key.U);Pump();for(int i=0;i<70;i++)Pump();Assert.AreEqual(RewindPlaytest.Mode.Ready,cave.replay.State);
+  Pump(Key.U);Pump();Assert.AreEqual(RewindPlaytest.Mode.Playing,cave.replay.State);float time=cave.replay.PlaybackSeconds;
   for(int i=0;i<20;i++)Pump(Key.RightCtrl);Assert.IsTrue(cave.replay.PlaybackHeld);Assert.AreEqual(time,cave.replay.PlaybackSeconds);
   Pump();Pump(Key.RightCtrl);Pump();Assert.IsTrue(cave.replay.PlaybackBackwards);Assert.IsFalse(cave.replay.PlaybackHeld);
  }

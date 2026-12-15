@@ -70,7 +70,7 @@ public static partial class ChapterOneExpansionBuilder {
    do{vy=Mathf.Max(-tuning.terminalSpeed,vy-tuning.gravity*RewindPlaytest.StepSeconds);y+=vy*RewindPlaytest.StepSeconds;steps++;}while(y>0&&steps<200);
    landscape.windDrift=9f/(steps*RewindPlaytest.StepSeconds)-tuning.speed;
    landscape.pickup=Group(root,"Buried filter discovery");landscape.pickup.position=new Vector2(20,-6);
-   var pile=PresentationBuilder.Image(present,"Snow mound hiding the lens",LowPolyShape(),new Vector2(20,-5.65f),new Vector2(3.8f,1.2f),8,new Color(.94f,.98f,1));
+   var pile=PresentationBuilder.Image(present,"Snow mound hiding the lens",AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Area05ArtPreview/Art/SnowNestedMounds.png"),new Vector2(20,-6.04f),new Vector2(3.75f,1.52f),8,Color.white);
    landscape.glimmer=Group(root,"Tiny glimmer above buried lens");landscape.glimmer.position=new Vector2(20,-5.5f);
    Beam(landscape.glimmer,"Shine vertical",new Vector2(20,-5.75f),new Vector2(20,-5.25f),.055f,new Color(1,1,.72f),12);
    Beam(landscape.glimmer,"Shine cross",new Vector2(19.82f,-5.5f),new Vector2(20.18f,-5.5f),.055f,new Color(1,1,.72f),12);

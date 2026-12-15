@@ -79,7 +79,8 @@ public class RoomFiveLayoutTests {
    var deck=colliders[0] as BoxCollider2D;Assert.IsNotNull(deck);
    Assert.IsNotNull(deck.GetComponent<OneWayPlatform>());
    Assert.That(deck.size.y,Is.EqualTo(.18f).Within(.001f));
-   var soil=column.GetComponentsInChildren<SpriteRenderer>().Where(s=>s.enabled&&s.sortingOrder<0).ToArray();
+   // The campaign overlay hides the original soil renderers. Validate authored depth independently.
+   var soil=column.GetComponentsInChildren<SpriteRenderer>(true).Where(s=>s.sortingOrder<0).ToArray();
    Assert.IsNotEmpty(soil);
    Assert.Less(soil.Min(s=>s.bounds.min.y),surface-.2f,"Background dirt must disappear beneath the nearby waterline");
   }
@@ -112,7 +113,8 @@ public class RoomFiveLayoutTests {
   Assert.IsTrue(chapter.room.shutter.echo.Pose.grounded,"The actual shutter must preserve contact with the plate");
   replay.player.ResetAt(chapter.room.start);Physics2D.SyncTransforms();
   float before=platform.transform.position.x;
-  Step(100);Assert.IsTrue(plate.Pressed);Assert.Greater(platform.transform.position.x,before+1);
+  Step(20);Assert.Less(platform.transform.position.x,before);
+  Step(115);Assert.IsTrue(plate.Pressed);Assert.Greater(platform.transform.position.x,before+1);
   // Replacing the snapshot away from the plate is the real player's release action.
   Act(freeze:true);FinishShutterSnap();Step(1);
   Assert.IsFalse(plate.Pressed);Assert.IsFalse(platform.Active);Assert.IsFalse(platform.solid.enabled);
@@ -133,8 +135,8 @@ public class RoomFiveLayoutTests {
   Act(freeze:true);FinishShutterSnap();
   Assert.IsTrue(chapter.room.shutter.HasSnapshot);Assert.IsTrue(chapter.room.shutter.echo.Pose.grounded);
 
-  // Jump on the return trip, once the frozen goat has held the plate for three seconds.
-  Step(150);
+  // Board on the first approach instead of waiting for a full outward trip.
+  Assert.Less(platform.Delta.x,0);
   for(int i=0;i<30&&player.Position.x<25.1f;i++)Act(1);
   Assert.IsTrue(player.Grounded,"The takeoff must still be on the grass island");
   Act(1,jump:true);Assert.Greater(player.Velocity.y,0);

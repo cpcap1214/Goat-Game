@@ -113,7 +113,7 @@ public sealed class CaveJourney : MonoBehaviour {
  public void RecordingStarted(){if(!Returned)Charged=false;}
  public void TakeUpgrade(){
   if(upgrade==null||!upgrade.activeSelf||Vector2.Distance(P,upgrade.transform.position)>2)return;
-  upgrade.SetActive(false);MainGameProgress.GrantReplayUpgrade();room.replay.UnlockReplayUpgrade();
+  upgrade.SetActive(false);MainGameProgress.GrantReplayUpgrade();room.replay.UnlockReplayUpgrade();room.replay.Controls.Pause.QueueLesson(2);
   room.Say("進階錄影 · 點按 [Shift] 切換方向，按住暫停");
  }
  public State Capture()=>state;

@@ -38,7 +38,7 @@ Scene width 100 units. Present is snow/tundra; past is warm sakura forest. Retai
 | Small return foothold x=10..11.2, top -1.25 | Wood platform in the present/shared arrangement as currently authored. Do not widen it. |
 | Two sakura trees near `(61,0)` and `(74,8)` | Present: bare/frosted tree silhouette. Past: low-poly sakura canopy and warm bark. Preserve branch colliders and era-specific ledges. |
 | Past tree branches around first tree and upper tree | Wood plank platforms, past-only; avoid painting branches as solid if no collider. |
-| Filter item, snow mound, glimmer | Preserve item size, interaction point and glimmer. Snow mound stays present-side. Lens sprite remains legible against both backgrounds. |
+| Filter item, snow mound, glimmer | Preserve item size, interaction point and glimmer. Use the bottom-pivoted SnowNestedMounds sprite from Assets/Area05ArtPreview/Art on the present side. Keep the sparkle in front of the snow. Lens sprite remains legible against both backgrounds. |
 | Wind region x≥67 through exit | Show a rightward gust in the present for a 9-unit jump at full strength. Keep the past calm; see wind cue standard below. Snow/particle art is present-only where configured. |
 
 ## 5-2 — Frozen Dam
@@ -49,8 +49,8 @@ Scene width 126 units. Past is flowing river and old stonework; present freezes 
 |---|---|
 | Entry, river island, dam-approach bank, far bank, wind tower, exit bank | Present snow/ice cap and snow fill; past grass/earth cap and soil fill, aligned at same collider tops. |
 | Lower/upper river, island outflow, rising river | Past animated water, with flowing direction/animation from the existing `WaterCurrent2D` and water feature. Present is the existing solid frozen river surface/block. Keep water visuals behind the foreground route where authored. |
-| Ancient stone dam deck, x=52..72, top≈5.65 | Past-only old stone bridge/dam. Tile as jointed stone, not wood. Preserve its one continuous deck and existing supports/joints. |
-| Four vertical A/B outlets, centers x=56,60,64,68 | Past: animated water columns behind the climb; present: matching solid ice pillars, 1.5 units wide. Alternating A/B activation is already implemented. Texture the entire visible column without obscuring adjacent ledges. Preserve counter labels and their readability. |
+| Ancient stone dam deck, x=52..72, top y=6 | Past-only decorative stonework. The goat falls through this span. Keep the masonry visually recessed and collision disabled. The lantern at x=47.6 marks the start of a past-only overview spanning x=46–72. Keep the plate and all outlets visible together. |
+| Four vertical A/B outlets, centers x=56,60,64,68 | Past: animated water columns behind the climb; present: matching solid ice pillars, 1.5 units wide. Alternating A/B activation is already implemented. Texture the entire visible column without obscuring adjacent ledges. Show which outlets are running through water motion alone. Keep all A/B and binary state labels hidden. |
 | Past stone wall at x≈72 | Large solid old masonry wall and camera barrier. Extend texture to its existing collider bounds; do not imply passable gaps. |
 | Present foothold and ice blocks 1–4 on right route | **Solid present ice blocks**, not thin one-way platforms. Maintain their exact block bounds and separate silhouettes. |
 | Mist zone around x=92..119 | Present-only mist using the existing flash-clearing system. Keep the mist edges readable. Only 5-3 has a permanent circular refuge. Keep platforms and hazards legible. |

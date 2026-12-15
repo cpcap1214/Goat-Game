@@ -45,7 +45,7 @@ public sealed class NostalgiaChapter:MonoBehaviour {
   if(!Unlocked){Say("先拾取懷舊濾鏡");return false;}
   var body=new Rect(player.Position+new Vector2(-.34f,.025f),new Vector2(.68f,.95f));
   foreach(var t in terrain)if(ChapterLayout.Active(t.block,!Past,Devices)&&t.block.rect.Overlaps(body)){Say("另一個年代這裡有障礙，移開後再切換");return false;}
-  Past=!Past;Switches++;ApplyEra();Lens.Switch(Past);audioBus?.Cue(3);return true;
+  Lens.Capture(view);Past=!Past;Switches++;ApplyEra();Lens.Switch(Past);audioBus?.Cue(3);return true;
  }
  void UpdatePhotoGates(){for(int i=0;i<photoGates.Length;i++){photoGates[i].enabled=!Photos[i];photoGates[i].gameObject.GetComponent<SpriteRenderer>().enabled=!Photos[i];}Physics2D.SyncTransforms();}
  public void ApplyEra(){foreach(var t in terrain)t.Apply(Past,Devices);if(presentSky!=null)presentSky.enabled=!Past;if(pastSky!=null)pastSky.enabled=Past;Physics2D.SyncTransforms();}

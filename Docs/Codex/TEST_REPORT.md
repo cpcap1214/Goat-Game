@@ -1,3 +1,46 @@
+## 2026-12-15 · Combined campaign PR checks
+
+- PASS · Unity 6000.6.0f1 ran 149 selected Play Mode tests against the combined campaign changes. Zero failed, skipped or inconclusive. This run excludes temporary capture tests. Reproduce in an isolated project copy with `-batchmode -runTests -testPlatform PlayMode -testFilter "CampaignArtTests|PhotoContestTests|FiveThreeFixTests|SpillwayTests|JournalAndFilterTests|FiveAreaRouteTests|RepeatedSurfacesPreserveRendererBounds|IceAndDamOutletsShareExtents|AllRoomsHaveDeepContinuousVolumesAndConnectedFalls|AllThreeRoomsToggleWithoutChangingCollisionTuningOrMechanisms|OriginalAndNewRoom06HaveIdenticalPhysicalInputTrajectory|ActualRoom06CrateWhirlpoolWithOverlay|ActualRoom05AcquisitionAndJumpsWithOverlay|WaterFeatureTests|ActualRoom08OpeningPhysicalJumpsWithOverlay|TitleMenuTests|MainJourneyKeepsIntroAndLoadsRoomOne|MenuLoadsAllFiveAbilityLabs|MainMenuStartsJourneyWithExistingStory|KeyBindingTests|ConnectedJourneyTests|ShutterTests|ShutterClearanceTests|RoomFiveLayoutTests|RoomFourTests|CameraEquipmentTests|RoomSevenMechanismTests|RoomSixMechanismTests|FiveAreaCampaignTests|PauseResetTests|MechanismTests" -testResults prCandidate.xml`.
+- PASS · `git diff --check upstream/main...HEAD` and `git merge-tree --write-tree upstream/main HEAD` against `947d3df`. The simulated merge matched the branch tree.
+- NOT RUN · Full manual campaign, WebGL build and browser storage verification.
+
+## 2026-12-15 · Campaign scenery audit
+
+- PASS · Scanned 182 scene, art prefab and data files including the scenery palette against Unity project and package metadata. No unresolved external GUIDs.
+- PASS · Unity 6000.6.0f1, isolated project copy. Ran `-batchmode -runTests -testPlatform PlayMode -testFilter "RoomAuditTemp|CampaignArtTests|PhotoContestTests|FiveThreeFixTests|SpillwayTests|JournalAndFilterTests|FiveAreaRouteTests|RepeatedSurfacesPreserveRendererBounds|IceAndDamOutletsShareExtents|AllRoomsHaveDeepContinuousVolumesAndConnectedFalls|AllThreeRoomsToggleWithoutChangingCollisionTuningOrMechanisms|OriginalAndNewRoom06HaveIdenticalPhysicalInputTrajectory|ActualRoom06CrateWhirlpoolWithOverlay|ActualRoom05AcquisitionAndJumpsWithOverlay|WaterFeatureTests|ActualRoom08OpeningPhysicalJumpsWithOverlay" -testResults artVerified.xml`. 37 project tests and one temporary render audit passed, zero failed or skipped. The Unity CLI Pipeline was unavailable, so the Editor ran directly. The project test in `Assets/_OneMoreTime/Tests/PlayMode/CampaignArtTests.cs` now checks artwork references, plate bank alignment and waterfall visibility.
+- PASS · Temporary `RoomAuditTemp.Scan` in the isolated copy produced `audit*.jpg` and `audit*.tsv` for 15 campaign rooms, three extra past views and the ending. No missing scripts, null sprites, missing meshes, material or shader errors found in the dumps. Readback of 806 distinct active sprite instances found none entirely transparent. The run samples animation frames and does not exercise every state.
+- PASS · Comparing the 19 dumps with `before/` found the same 816 non-player collider and trigger entries including world bounds at 0.01 unit precision. Checked both signs with the correct era, the corrected pool alignment, the island top and the restored end waterfall in close-ups or renderer dumps. No changes to the campaign scenes for this pass.
+- NOT RUN · Full manual campaign playthrough and Web build.
+
+## 2026-12-15 · Campaign menu
+
+Unity 6000.6.0f1 ran in an isolated copy of Assets, Packages and ProjectSettings. The open project had no reachable Unity CLI Pipeline server. The Editor ran the tests directly.
+
+- PASS · 46 project Play Mode tests and one temporary Game view capture check. Reproduce the project tests with `-batchmode -runTests -testPlatform PlayMode -testFilter "TitleMenuTests|MainJourneyKeepsIntroAndLoadsRoomOne|MenuLoadsAllFiveAbilityLabs|MainMenuStartsJourneyWithExistingStory|KeyBindingTests|ConnectedJourneyTests|FiveAreaRouteTests|PhotoContestTests|JournalAndFilterTests|CampaignArtTests"`. The isolated report is `menuFinal.xml` (47 passed, zero failed).
+- PASS · `Assets/_OneMoreTime/Tests/PlayMode/TitleMenuTests.cs` checks Enter into the opening and Forest, campaign area start, room practice, return to the selector, controls, ability practice and all 15 preview imports.
+- PASS · Inspected the Game view renders of the English and Traditional Chinese home and campaign pages, the English controls and practice pages and the narrow title layout. The first narrow view cropped the goat. The final version stacks the artwork over the buttons.
+- PASS · `git diff --check`. All preview files match the tested copy.
+- NOT RUN · Manual mouse playthrough, WebGL build and browser testing.
+
+## 2026-12-15 · Photography contest
+
+Unity 6000.6.0f1 ran in an isolated project copy with `-batchmode -runTests -testPlatform PlayMode -testFilter "PhotoContestTests|ShutterTests|ShutterClearanceTests|CampaignArtTests|ConnectedJourneyTests|FiveAreaRouteTests|KeyBindingTests|SpillwayTests|RoomFiveLayoutTests|RoomFourTests|CameraEquipmentTests|JournalAndFilterTests"`. Batch tests write photographs to the temporary cache.
+
+- PASS · 77/77 selected Play Mode tests. `Assets/_OneMoreTime/Tests/PlayMode/PhotoContestTests.cs` checks real shutter capture, cooldown, persistence across scenes, JPEG size and content, shortlist capacity, mandatory summit inclusion, single submission and winner file bytes. The keyboard test enters the scripted walk at the tree, uses the bound shutter, then chooses the earlier entry with Left and Enter.
+- The first integration test started the walk before the two steps and stalled. After moving the start to the tree, input simulation missed the shutter until the test used the project's dedicated Input System fixture.
+- PASS · Inspected the forest and summit JPEGs. The sunset shows the goat at the cliff with no HUD or flash.
+- PASS · `git diff --check`.
+- NOT RUN · Manual full campaign, mouse interaction, WebGL build and browser storage.
+
+## 2026-12-15 · Campaign polish
+
+Unity 6000.6.0f1 ran in a separate copy of Assets, Packages and ProjectSettings to avoid disturbing the open Editor.
+
+- PASS · 39/39 Edit Mode tests with `-batchmode -runTests -testPlatform EditMode`.
+- PASS · 120 project Play Mode tests plus one temporary GPU mask check. Final selection used `-batchmode -runTests -testPlatform PlayMode -testFilter "VisualPolishTemp|JournalAndFilterTests|KeyBindingTests|RoomFiveLayoutTests|SpillwayTests|RoomFourTests|FiveThreeFixTests|CampaignArtTests|RoomSevenMechanismTests|RoomSixMechanismTests|FiveAreaCampaignTests|FiveAreaRouteTests|ConnectedJourneyTests|PauseResetTests|ShutterTests|MechanismTests"`. Omit VisualPolishTemp for a checkout-only rerun. The temporary test rendered the outgoing scene, sampled center and corner alpha, and saved the intermediate mask for inspection.
+- The first run exposed Tab remap fixtures, the old three-second boarding delay and test platforms inheriting the active scene's phase. Tests now exercise Tab dismissal after acquiring the advanced replay, inbound boarding, and soil geometry behind the art overlay. Initial platform offsets require a real campaign room parent.
+- NOT RUN · Full manual playthrough, WebGL and browser. Batch screenshot capture did not produce a final composited frame. The mask alone was inspected.
+
 ## 2026-12-14 · 瀑布 2-2 → 2-3 轉場與測試更新
 
 基於 39729d3 的本機工作目錄，Unity 6000.6.0f1。先執行 `unity test --mode PlayMode --filter WaterfallLiftLoads`，修正前 FAIL，升降梯完成仍停留 Main_Room06。修正後 PASS，從梯口上車，進入 Main_Room08 並保留主線及錄影能力。

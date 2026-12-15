@@ -53,6 +53,8 @@ public static partial class ChapterOneExpansionBuilder {
    var deck=MonochromeBlock(c,"Ancient stone dam",new Rect(52,5.65f,20,.35f),true);
    for(int i=0;i<20;i++)Beam(deck.transform,"Stone joint",new Vector2(52+i,5.65f),new Vector2(52+i,6),.025f,new Color(.27f,.27f,.27f),6);
    RefreshEraArt(deck);
+   deck.GetComponent<BoxCollider2D>().enabled=false;
+   deck.GetComponent<ChapterEraGroup>().solids=System.Array.Empty<Collider2D>();
    var dam=root.gameObject.AddComponent<EraDam>();landscape.dam=dam;dam.landscape=landscape;
    var plate=Plate(c,"Past dam plate - hold A release B",50.3f,6);plate.eraRestricted=true;plate.activeInPast=true;dam.plate=plate;
    var plateEra=plate.gameObject.AddComponent<ChapterEraGroup>();plateEra.activeInPast=true;plateEra.hideWhenInactive=true;plateEra.artwork=plate.GetComponentsInChildren<SpriteRenderer>();plateEra.CaptureAppearance();c.eras.Add(plateEra);

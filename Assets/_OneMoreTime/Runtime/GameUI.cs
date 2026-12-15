@@ -20,6 +20,18 @@ public static class GameUI {
   Panel(new Rect(r.x + (r.width - 10) * value, r.center.y - 8, 10, 16), Cream);
   return value;
  }
+ // Callers supply resolved keys so a rebound key is never translated twice.
+ public static void Hint(string text,float alpha=1,float centerY=464){
+  if(string.IsNullOrEmpty(text)||alpha<=0)return;
+  text=GameLanguage.Translate(text);
+  label.fontSize=17;
+  float width=Mathf.Clamp(label.CalcSize(new GUIContent(text)).x+56,320,906);
+  float height=Mathf.Max(48,label.CalcHeight(new GUIContent(text),width-44)+18);
+  var box=new Rect(480-width/2,Mathf.Min(centerY-height/2,536-height),width,height);
+  Panel(box,new Color(.035f,.09f,.105f,.94f*alpha));
+  Panel(new Rect(box.x,box.y,4,height),new Color(Gold.r,Gold.g,Gold.b,alpha));
+  Text(new Rect(box.x+22,box.y,width-44,height),text,17,new Color(Cream.r,Cream.g,Cream.b,alpha),TextAnchor.MiddleCenter);
+ }
  public static void Frame(Rect r,Color? fill=null){Panel(new Rect(r.x+4,r.y+5,r.width,r.height),new Color(.02f,.07f,.06f,.5f));Panel(r,Border);Panel(new Rect(r.x+2,r.y+2,r.width-4,r.height-4),fill??new Color(.075f,.17f,.16f,.96f));Panel(new Rect(r.x+8,r.y,r.width-16,2),Gold);}
  public static void Text(Rect r,string text,int size=18,Color? color=null,TextAnchor align=TextAnchor.UpperLeft){label.fontSize=size;label.normal.textColor=color??Cream;label.alignment=align;GUI.Label(r,GameLanguage.Translate(text),label);}
  public static void ControlText(Rect r,string text,int size=18,Color? color=null,TextAnchor align=TextAnchor.UpperLeft)=>Text(r,ControlPrompt.Format(text),size,color,align);
